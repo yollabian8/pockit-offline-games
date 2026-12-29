@@ -5,41 +5,50 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Pockit Games" />
-  <meta name="theme-color" content="#6366f1" />
-  <title>Pockit: Offline No Wifi Games — 14 Brain Puzzles & Classics</title>
+  <meta name="apple-mobile-web-app-title" content="Pockit" />
+  <meta name="theme-color" content="#fff5e3" />
+  <title>Pockit: Offline No Wifi Games</title>
   
   <style>
 :root {
-  --bg: #f4f6fb;
-  --bg-elev: #ffffff;
-  --bg-soft: #eef2f9;
-  --text: #111827;
-  --text-muted: #64748b;
-  --border: rgba(15, 23, 42, 0.09);
-  --primary: #6366f1;
-  --primary-dark: #4f46e5;
-  --accent-amber: #f59e0b;
-  --accent-green: #10b981;
-  --accent-rose: #f43f5e;
-  --accent-sky: #0ea5e9;
-  --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
-  --shadow-lg: 0 18px 44px rgba(15, 23, 42, 0.18);
-  --radius: 20px;
-  --banner-h: 60px;
+  --bg: #fff5e3;
+  --bg-bottom: #fde9c9;
+  --surface: #ffffff;
+  --card-frame: #ffffff;
+  --cream-pill: #ffe8c2;
+  --text: #3d3b4e;
+  --text-muted: #7c7280;
+  --purple: #8c5591;
+  --purple-dark: #6f3f74;
+  --plum-bg: #6a4a57;
+  --brown-title: #8b563a;
+  --green-buy: #22c55e;
+  --green-buy-dark: #16a34a;
+  --gold: #fbbf24;
+  --slider-track: #d9a0be;
+  --slider-thumb: #955b99;
+  --border: rgba(139, 86, 58, 0.16);
+  --shadow: 0 8px 20px rgba(82, 52, 34, 0.12);
+  --shadow-card: 0 6px 16px rgba(64, 42, 30, 0.14);
+  --banner-h: 58px;
 }
 
 [data-theme="dark"] {
-  --bg: #0b1020;
-  --bg-elev: #151c32;
-  --bg-soft: #1e2846;
-  --text: #f8fafc;
-  --text-muted: #94a3b8;
-  --border: rgba(148, 163, 184, 0.15);
-  --primary: #818cf8;
-  --primary-dark: #6366f1;
-  --shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 22px 52px rgba(0, 0, 0, 0.65);
+  --bg: #17131e;
+  --bg-bottom: #1f1929;
+  --surface: #261f33;
+  --card-frame: #322843;
+  --cream-pill: #342942;
+  --text: #f8f2ff;
+  --text-muted: #b5a6c7;
+  --purple: #a164a8;
+  --purple-dark: #814788;
+  --brown-title: #f5c28b;
+  --slider-track: #4c3b61;
+  --slider-thumb: #c084fc;
+  --border: rgba(255, 255, 255, 0.12);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 8px 20px rgba(0, 0, 0, 0.5);
 }
 
 * {
@@ -50,10 +59,11 @@
 html, body {
   margin: 0;
   padding: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   min-height: 100vh;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-bottom) 100%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: "Fredoka", "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
   user-select: none;
   touch-action: manipulation;
   overflow-x: hidden;
@@ -63,351 +73,495 @@ body.has-banner {
   padding-bottom: calc(var(--banner-h) + 18px + env(safe-area-inset-bottom, 0px));
 }
 
-.shell {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 28px;
+/* ============================================================
+   SPLASH SCREEN (Clean App Store Launch Feel)
+   ============================================================ */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  background: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 40vh 24px 12vh;
+  z-index: 900;
+  transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+.splash-screen.done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.splash-logo-wrap {
+  text-align: center;
+}
+.splash-main-title {
+  font-size: clamp(2rem, 8vw, 2.7rem);
+  font-weight: 900;
+  letter-spacing: 0.5px;
+  color: #374151;
+  line-height: 1.05;
+}
+.splash-rainbow {
+  height: 9px;
+  width: min(300px, 78vw);
+  margin: 4px auto 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22d3ee 0 18%, #84cc16 18% 36%, #facc15 36% 54%, #f97316 54% 72%, #f43f5e 72% 86%, #8b5cf6 86% 100%);
+  transform: skewX(-18deg);
+}
+.splash-sub {
+  font-size: clamp(1.05rem, 4.2vw, 1.3rem);
+  font-weight: 900;
+  color: #374151;
+  letter-spacing: 0.6px;
+}
+.splash-loader {
+  width: min(290px, 76vw);
+  text-align: center;
+}
+.splash-loader-txt {
+  color: #8c5591;
+  font-weight: 800;
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+}
+.splash-bar-bg {
+  height: 22px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+  position: relative;
+}
+.splash-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #9d5ea3, #8c5591);
+  transition: width 0.14s linear;
+}
+.splash-bar-pct {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
-/* Top App Bar (JindoBlu clean casual mobile header) */
-.app-header {
+/* ============================================================
+   MINIMAL TOP BAR (Hamburger + Energy Coins + REMOVE ADS)
+   ============================================================ */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: var(--surface);
+  border-bottom: 3px solid #e7b89c;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 10px;
+}
+[data-theme="dark"] .topbar {
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+.topbar-inner {
+  max-width: 680px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 12px 16px;
-  box-shadow: var(--shadow);
-  flex-wrap: wrap;
 }
-
-.brand-wrap {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-}
-
-.app-icon {
+.menu-btn {
   width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #6366f1, #ec4899);
-  display: grid;
-  place-items: center;
-  color: #fff;
-  font-weight: 900;
-  font-size: 1.35rem;
-  box-shadow: 0 6px 16px rgba(99, 102, 241, 0.35);
+  height: 40px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 10px;
+}
+.menu-btn:active { background: rgba(140, 85, 145, 0.1); }
+.menu-bar-top {
+  width: 30px;
+  height: 5.5px;
+  border-radius: 999px;
+  background: #d896b7;
+}
+.menu-bar-bot {
+  width: 21px;
+  height: 5.5px;
+  border-radius: 999px;
+  background: #c07ea5;
 }
 
-.brand-name {
-  font-weight: 900;
-  font-size: 1.18rem;
-  letter-spacing: -0.3px;
+.topbar-right {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 10px;
 }
-
-.wifi-badge {
-  font-size: 0.66rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(16, 185, 129, 0.14);
-  color: var(--accent-green);
-}
-
-.vip-crown-badge {
-  font-size: 0.68rem;
-  font-weight: 800;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #f59e0b, #ef4444);
-  color: #fff;
-}
-
-.brand-sub {
-  font-size: 0.76rem;
-  color: var(--text-muted);
-  font-weight: 500;
-}
-
-.header-pills {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  flex-wrap: wrap;
-}
-
-.pill-btn {
-  background: var(--bg-soft);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 7px 12px;
-  font-size: 0.8rem;
-  font-weight: 800;
+.energy-pill {
+  background: #ffe3aa;
+  color: #2f2a33;
+  border: none;
+  border-radius: 12px;
+  padding: 6px 14px 6px 9px;
+  font-size: 1.15rem;
+  font-weight: 900;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  transition: transform 0.1s ease, border-color 0.15s ease;
+  gap: 7px;
+  box-shadow: 0 3px 0 rgba(217, 155, 56, 0.35);
+}
+.energy-pill:active { transform: translateY(1px); }
+.energy-icon {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fbbf24;
+  border: 2px solid #2f2a33;
+  display: grid;
+  place-items: center;
+  font-size: 0.92rem;
 }
 
-.pill-btn:hover {
-  border-color: var(--primary);
-}
-
-.pill-btn:active {
-  transform: scale(0.95);
-}
-
-.pill-coins {
-  background: rgba(245, 158, 11, 0.14);
-  color: #d97706;
-  border-color: rgba(245, 158, 11, 0.32);
-}
-
-[data-theme="dark"] .pill-coins {
-  color: #fbbf24;
-}
-
-.pill-noads {
-  background: linear-gradient(135deg, #f43f5e, #f59e0b);
+.remove-ads-btn {
+  background: var(--purple);
   color: #ffffff;
   border: none;
-  box-shadow: 0 4px 12px rgba(244, 63, 94, 0.3);
-}
-
-/* Live-Ops Retention Strip (Daily Streak + Daily Quests + Rank) */
-.liveops-bar {
-  margin-top: 12px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.ops-card {
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 11px 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 0.92rem;
+  font-weight: 900;
+  letter-spacing: 0.3px;
   cursor: pointer;
-  box-shadow: var(--shadow);
-  transition: transform 0.12s ease, border-color 0.15s ease;
-}
-
-.ops-card:hover {
-  transform: translateY(-1px);
-  border-color: var(--primary);
-}
-
-.ops-left {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 7px;
+  box-shadow: 0 3px 0 var(--purple-dark);
+  text-transform: uppercase;
+}
+.remove-ads-btn:active { transform: translateY(1px); }
+.remove-ads-btn.vip-on {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  box-shadow: 0 3px 0 #b45309;
 }
 
-.ops-emoji {
-  font-size: 1.45rem;
+/* ============================================================
+   MAIN SHELL & PURE VISUAL 2-COLUMN POSTER GRID
+   ============================================================ */
+.shell {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 14px 12px 24px;
 }
 
-.ops-title {
-  font-weight: 800;
-  font-size: 0.84rem;
-}
-
-.ops-sub {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  font-weight: 600;
-}
-
-.ops-cta {
-  font-size: 0.72rem;
-  font-weight: 800;
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: rgba(99, 102, 241, 0.12);
-  color: var(--primary);
-  white-space: nowrap;
-}
-
-.ops-cta.claimable {
-  background: var(--accent-green);
-  color: #fff;
-}
-
-/* Category Filter Bar */
+/* Ultra-slim quick category chips (no bulky text) */
 .cat-bar {
   display: flex;
-  gap: 8px;
-  margin: 14px 0;
+  gap: 7px;
   overflow-x: auto;
-  padding-bottom: 3px;
+  margin-bottom: 12px;
+  padding-bottom: 2px;
   scrollbar-width: none;
 }
 .cat-bar::-webkit-scrollbar { display: none; }
-
 .cat-chip {
-  background: var(--bg-elev);
+  background: var(--surface);
   color: var(--text-muted);
-  border: 1px solid var(--border);
+  border: 2px solid transparent;
   border-radius: 999px;
-  padding: 8px 15px;
-  font-size: 0.83rem;
-  font-weight: 800;
+  padding: 6px 13px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  letter-spacing: 0.3px;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: var(--shadow);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
-
 .cat-chip.active {
-  background: var(--primary);
+  background: var(--purple);
   color: #fff;
-  border-color: transparent;
 }
 
-/* JindoBlu Toy-Box Pastel Game Grid */
-.toybox-grid {
+/* 2-Column App Store Poster Cards */
+.poster-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(205px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+@media (min-width: 620px) {
+  .poster-grid {
+    gap: 16px;
+  }
 }
 
-.toy-card {
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px;
+.poster-card {
+  position: relative;
+  aspect-ratio: 3 / 3.85;
+  border-radius: 22px;
+  background: var(--card-frame);
+  padding: 6px;
+  box-shadow: var(--shadow-card);
   cursor: pointer;
-  box-shadow: var(--shadow);
+  transition: transform 0.13s ease;
+  overflow: visible;
+}
+.poster-card:active {
+  transform: scale(0.96);
+}
+
+.poster-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 17px;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 10px;
+  justify-content: flex-start;
+}
+
+.poster-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.poster-top-overlay {
   position: relative;
-  overflow: hidden;
-  transition: transform 0.14s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+  z-index: 3;
+  padding: 13px 13px 18px;
+}
+.poster-top-overlay.dark-bg {
+  background: linear-gradient(180deg, rgba(16, 14, 28, 0.65) 0%, rgba(16, 14, 28, 0) 100%);
+}
+.poster-top-overlay.light-bg {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 100%);
 }
 
-.toy-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--primary);
-}
-
-.toy-card:active {
-  transform: scale(0.98);
-}
-
-.toy-banner {
-  height: 76px;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 14px;
-  color: #ffffff;
-  position: relative;
-}
-
-.toy-emoji {
-  font-size: 2.3rem;
-  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.2));
-}
-
-.toy-tag {
-  font-size: 0.66rem;
+.poster-title {
+  font-size: clamp(1rem, 4.4vw, 1.28rem);
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  background: rgba(255, 255, 255, 0.24);
-  backdrop-filter: blur(4px);
-  padding: 4px 8px;
+  letter-spacing: 0.3px;
+  line-height: 1.06;
+}
+.poster-accent-bar {
+  width: 44px;
+  height: 5px;
   border-radius: 999px;
+  margin-top: 6px;
 }
 
-.toy-lock-pill {
+.poster-best-chip {
   position: absolute;
-  top: 8px;
   right: 8px;
-  background: rgba(15, 23, 42, 0.78);
-  color: #fbbf24;
-  font-size: 0.68rem;
-  font-weight: 800;
+  bottom: 8px;
+  z-index: 3;
+  background: rgba(15, 23, 42, 0.68);
+  color: #fde68a;
+  font-size: 0.66rem;
+  font-weight: 900;
   padding: 3px 8px;
   border-radius: 999px;
+  backdrop-filter: blur(4px);
 }
 
-.toy-title {
+.poster-lock-chip {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 4;
+  background: rgba(24, 18, 34, 0.85);
+  color: #fbbf24;
+  font-size: 0.68rem;
   font-weight: 900;
-  font-size: 1rem;
-  margin: 2px 0 3px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1.5px solid #fbbf24;
 }
 
-.toy-desc {
-  font-size: 0.76rem;
-  color: var(--text-muted);
-  line-height: 1.38;
+/* Playful Sticker Ribbons ("MOST POPULAR!" / "NEW!") */
+.sticker-ribbon {
+  position: absolute;
+  z-index: 12;
+  font-weight: 900;
+  color: #ffffff;
+  text-transform: uppercase;
+  line-height: 1.05;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 3px solid #ffffff;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  text-align: center;
+}
+.sticker-popular {
+  top: 28%;
+  left: -7px;
+  background: #0ea5e9;
+  font-size: 0.72rem;
+  transform: rotate(-6deg);
+}
+.sticker-new {
+  bottom: 44px;
+  left: -7px;
+  background: #ef4444;
+  font-size: 0.86rem;
+  transform: rotate(-5deg);
 }
 
-.toy-meta {
-  display: flex;
-  align-items: center;
+/* Special Bottom Cards: Share Now & More Coming Soon */
+.poster-share .poster-inner {
+  background: linear-gradient(180deg, #fbbf24, #f59e0b);
+  padding: 14px 12px;
+  text-align: center;
   justify-content: space-between;
-  font-size: 0.73rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
+  align-items: center;
+}
+.share-logo-box {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 8px 10px;
+  width: 100%;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.08);
+}
+.share-logo-txt {
+  font-size: 0.96rem;
+  font-weight: 900;
+  color: #374151;
+}
+.share-logo-bar {
+  height: 5px;
+  border-radius: 999px;
+  margin: 3px 0;
+  background: linear-gradient(90deg, #22d3ee, #84cc16, #facc15, #f43f5e, #8b5cf6);
+}
+.share-copy {
+  font-weight: 900;
+  color: #3d3222;
+  font-size: 0.86rem;
+  line-height: 1.25;
+}
+.share-cta-pill {
+  background: #ff5c6c;
+  color: #fff;
+  font-weight: 900;
+  font-size: 0.98rem;
+  padding: 10px 18px;
+  border-radius: 14px;
+  width: 92%;
+  box-shadow: 0 4px 0 #d93f50;
 }
 
-.toy-play {
-  color: var(--primary);
-  font-weight: 800;
+.poster-soon {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+.poster-soon .poster-inner {
+  background: rgba(235, 194, 165, 0.42);
+  border: 2.5px dashed rgba(173, 118, 86, 0.35);
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 18px;
+  color: #a97150;
+  font-weight: 900;
+  font-size: 1.08rem;
+  line-height: 1.2;
+  gap: 8px;
 }
 
-/* Game Stage */
+/* ============================================================
+   SIMON PULSE CSS-ART FALLBACK (Crisp Glowing Vector Disc)
+   ============================================================ */
+.simon-art-wrap {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 62%, #2c244f 0%, #151728 72%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 18%;
+}
+.simon-art-disc {
+  width: 68%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: #0f111f;
+  padding: 9px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  position: relative;
+}
+.sa-q1 { background: #10b981; border-radius: 100% 10px 10px 10px; box-shadow: inset 0 -4px 10px rgba(0,0,0,0.22); }
+.sa-q2 { background: #f43f5e; border-radius: 10px 100% 10px 10px; box-shadow: inset 0 -4px 10px rgba(0,0,0,0.22); }
+.sa-q3 { background: #fde047; border-radius: 10px 10px 10px 100%; box-shadow: 0 0 28px #facc15, inset 0 0 12px #ffffff; }
+.sa-q4 { background: #3b82f6; border-radius: 10px 10px 100% 10px; box-shadow: inset 0 -4px 10px rgba(0,0,0,0.22); }
+.sa-center {
+  position: absolute;
+  inset: 36%;
+  border-radius: 50%;
+  background: #1e2036;
+  border: 3px solid #0f111f;
+}
+
+.vec-art-wrap {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.vec-art-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* ============================================================
+   ACTIVE GAME STAGE (Calm, Zero-Friction, Instant Play)
+   ============================================================ */
+.lobby-wrap.hidden { display: none; }
 .stage-wrap {
   display: none;
-  margin-top: 12px;
-  background: var(--bg-elev);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
+  background: var(--surface);
+  border-radius: 24px;
+  padding: 14px;
   box-shadow: var(--shadow);
+  border: 2px solid var(--border);
 }
 .stage-wrap.open { display: block; }
-.lobby-wrap.hidden { display: none; }
 
 .stage-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding-bottom: 12px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid var(--border);
-  flex-wrap: wrap;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 2px solid var(--border);
 }
-
 .stage-name {
-  font-size: 1.12rem;
+  font-size: 1.05rem;
   font-weight: 900;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
-
 .stage-canvas-area {
   display: flex;
   flex-direction: column;
@@ -416,44 +570,39 @@ body.has-banner {
   min-height: 360px;
 }
 
-/* Shared Buttons & Game Controls */
+/* Shared Game Buttons & Stats */
 .btn {
-  background: var(--bg-soft);
+  background: var(--cream-pill);
   color: var(--text);
-  border: 1px solid var(--border);
+  border: 2px solid rgba(139, 86, 58, 0.14);
   border-radius: 12px;
-  padding: 8px 14px;
-  font-size: 0.83rem;
+  padding: 8px 13px;
+  font-size: 0.84rem;
   font-weight: 800;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: all 0.12s ease;
 }
-.btn:hover { border-color: var(--primary); }
 .btn:active { transform: scale(0.96); }
-
 .btn-primary {
-  background: var(--primary);
-  color: #fff;
+  background: var(--purple);
+  color: #ffffff;
   border-color: transparent;
+  box-shadow: 0 3px 0 var(--purple-dark);
 }
-
 .btn-reward {
   background: linear-gradient(135deg, #f59e0b, #ea580c);
-  color: #fff;
-  border: none;
-  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 3px 0 #c2410c;
 }
-
 .btn.selected {
-  background: rgba(99, 102, 241, 0.15);
-  color: var(--primary);
-  border-color: var(--primary);
+  background: var(--purple);
+  color: #ffffff;
+  border-color: transparent;
 }
-
 .hud {
   display: flex;
   align-items: center;
@@ -462,45 +611,390 @@ body.has-banner {
   flex-wrap: wrap;
   width: 100%;
 }
-
 .stat {
-  background: var(--bg-soft);
-  border: 1px solid var(--border);
+  background: var(--cream-pill);
   border-radius: 12px;
   padding: 5px 12px;
   text-align: center;
-  min-width: 78px;
+  min-width: 74px;
 }
-.stat-lbl { font-size: 0.65rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
-.stat-num { font-size: 1.02rem; font-weight: 900; font-variant-numeric: tabular-nums; }
-
+.stat-lbl { font-size: 0.64rem; font-weight: 900; color: var(--text-muted); }
+.stat-num { font-size: 1rem; font-weight: 900; }
 .banner-note {
   padding: 8px 14px;
   border-radius: 12px;
-  background: rgba(99, 102, 241, 0.12);
-  border: 1px solid rgba(99, 102, 241, 0.35);
+  background: var(--cream-pill);
   font-weight: 800;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   text-align: center;
 }
-
 .tip-text {
   font-size: 0.78rem;
   color: var(--text-muted);
   text-align: center;
-  max-width: 500px;
+  max-width: 440px;
 }
-
 canvas.play-canvas {
   background: #0f172a;
   border-radius: 16px;
-  border: 1px solid var(--border);
   max-width: 100%;
   touch-action: none;
   display: block;
 }
 
-/* Sticky Bottom Ad Banner (JindoBlu Standard) */
+/* ============================================================
+   FULL-SCREEN SETTINGS VIEW (Inspired Directly by App Store Ref)
+   ============================================================ */
+.settings-screen {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg-bottom) 100%);
+  z-index: 260;
+  display: none;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.settings-screen.open { display: flex; }
+
+.settings-header {
+  background: var(--surface);
+  border-bottom: 3px solid #e7b89c;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+[data-theme="dark"] .settings-header { border-bottom-color: rgba(255,255,255,0.1); }
+.settings-back {
+  border: none;
+  background: transparent;
+  color: #d896b7;
+  font-size: 1.9rem;
+  font-weight: 900;
+  cursor: pointer;
+  padding: 0 8px 0 0;
+  line-height: 1;
+}
+.settings-title {
+  font-size: 1.55rem;
+  font-weight: 900;
+  color: var(--brown-title);
+  letter-spacing: 0.6px;
+}
+
+.settings-body {
+  max-width: 540px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 24px calc(36px + env(safe-area-inset-bottom, 0px));
+}
+
+.set-slider-group {
+  margin-bottom: 20px;
+}
+.set-label {
+  font-size: 1.15rem;
+  font-weight: 900;
+  color: var(--text);
+  margin-bottom: 10px;
+  display: block;
+}
+
+/* Custom Chunky Purple Range Slider */
+input[type="range"].chunky-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--slider-track);
+  outline: none;
+}
+input[type="range"].chunky-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--slider-thumb);
+  cursor: pointer;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.22);
+}
+
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+  gap: 12px;
+}
+.set-row .set-label { margin-bottom: 0; }
+
+/* Authentic Pill Toggle with X / Checkmark */
+.app-toggle {
+  width: 78px;
+  height: 38px;
+  border-radius: 999px;
+  background: #d1d5db;
+  border: none;
+  position: relative;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 11px;
+  font-weight: 900;
+  font-size: 1rem;
+  color: #4b5563;
+}
+.app-toggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #4b5563;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.app-toggle.on {
+  background: #ebd0e0;
+  color: #8c5591;
+}
+.app-toggle.on::after {
+  transform: translateX(40px);
+  background: #8c5591;
+}
+.app-toggle span {
+  position: relative;
+  z-index: 2;
+}
+
+.set-perf-grid {
+  display: grid;
+  grid-template-columns: 1fr 122px;
+  gap: 14px;
+  align-items: center;
+  margin: 10px 0 22px;
+}
+.fps-preview-box {
+  height: 112px;
+  border-radius: 16px;
+  background: #ebc8ab;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  position: relative;
+}
+.fps-num {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: #a65c36;
+  line-height: 1.05;
+}
+.fps-ball {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffffff;
+  margin: 0 auto;
+  animation: fpsBounce 0.9s infinite alternate ease-in-out;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.14);
+}
+@keyframes fpsBounce {
+  from { transform: translateY(-4px); }
+  to   { transform: translateY(18px); }
+}
+
+.lang-btn {
+  background: var(--purple);
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  padding: 11px 20px;
+  font-size: 0.96rem;
+  font-weight: 900;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 4px 0 var(--purple-dark);
+}
+
+.restore-btn {
+  width: 100%;
+  background: var(--purple);
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  padding: 15px;
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--purple-dark);
+  margin: 22px 0 14px;
+}
+.restore-btn:active { transform: translateY(1px); }
+
+.settings-quick-ops {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 10px 0 18px;
+}
+.ops-mini {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  padding: 10px 6px;
+  text-align: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  color: var(--text);
+}
+
+.settings-legal {
+  text-align: center;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.settings-legal a {
+  color: var(--purple);
+  text-decoration: none;
+}
+
+/* ============================================================
+   PLUM / MAUVE "PLAY WITHOUT INTERRUPTIONS" PAYWALL
+   ============================================================ */
+.paywall-screen {
+  position: fixed;
+  inset: 0;
+  background: var(--plum-bg);
+  color: #ffffff;
+  z-index: 280;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  width: 100%;
+}
+.paywall-screen.open { display: flex; }
+
+.paywall-close {
+  position: absolute;
+  top: calc(18px + env(safe-area-inset-top, 0px));
+  left: 18px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #c084a5;
+  border: none;
+  font-size: 1.55rem;
+  font-weight: 900;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.paywall-title {
+  color: #ffc636;
+  font-size: clamp(1.65rem, 6.8vw, 2.25rem);
+  font-weight: 900;
+  text-align: center;
+  line-height: 1.1;
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  max-width: 420px;
+}
+
+.paywall-benefits {
+  width: 100%;
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.benefit-card {
+  background: #ffe8c2;
+  color: #3d3b4e;
+  border-radius: 16px;
+  padding: 15px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.14);
+}
+.benefit-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 1.65rem;
+  flex-shrink: 0;
+}
+.benefit-text {
+  font-size: 0.98rem;
+  font-weight: 900;
+  line-height: 1.22;
+}
+.benefit-red { color: #ef4444; }
+.benefit-green { color: #16a34a; }
+.benefit-sub {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #5b5362;
+  margin-top: 2px;
+}
+
+.paywall-price {
+  color: #ffc636;
+  font-size: 1.45rem;
+  font-weight: 900;
+  margin-bottom: 12px;
+}
+.paywall-buy-btn {
+  width: min(260px, 78vw);
+  background: var(--green-buy);
+  color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  padding: 15px;
+  font-size: 1.35rem;
+  font-weight: 900;
+  letter-spacing: 0.8px;
+  cursor: pointer;
+  box-shadow: 0 5px 0 var(--green-buy-dark);
+}
+.paywall-buy-btn:active { transform: translateY(2px); }
+
+.paywall-more-link {
+  margin-top: 16px;
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Sticky Bottom Ad Banner */
 .sticky-ad-banner {
   position: fixed;
   left: 0;
@@ -508,249 +1002,288 @@ canvas.play-canvas {
   bottom: 0;
   height: calc(var(--banner-h) + env(safe-area-inset-bottom, 0px));
   padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: var(--bg-elev);
-  border-top: 1px solid var(--border);
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+  background: var(--surface);
+  border-top: 2px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 80;
 }
 .sticky-ad-banner.hidden { display: none; }
-
 .ad-banner-inner {
-  width: min(728px, 96vw);
-  height: 48px;
-  background: var(--bg-soft);
-  border: 1px dashed var(--border);
+  width: min(640px, 95vw);
+  height: 44px;
+  background: var(--cream-pill);
   border-radius: 10px;
-  padding: 0 12px;
+  padding: 0 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  font-size: 0.78rem;
+  gap: 8px;
+  font-size: 0.76rem;
 }
-
 .ad-tag {
-  font-size: 0.6rem;
+  font-size: 0.58rem;
   font-weight: 900;
   background: #64748b;
   color: #fff;
   padding: 2px 5px;
   border-radius: 4px;
-  margin-right: 6px;
+  margin-right: 5px;
 }
 
-/* Modals (Store, Interstitial/Rewarded Ad, Daily Streak, Quests, Owner Console) */
+/* Generic Modals (Boosts, Shop More, Quests, Streak, Owner Console, Ad) */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.72);
+  background: rgba(20, 14, 28, 0.72);
   backdrop-filter: blur(5px);
   display: none;
   align-items: center;
   justify-content: center;
   padding: 16px;
-  z-index: 200;
+  z-index: 320;
 }
 .modal-backdrop.open { display: flex; }
-
 .modal-card {
-  background: var(--bg-elev);
+  background: var(--surface);
   color: var(--text);
-  border: 1px solid var(--border);
   border-radius: 24px;
-  width: min(480px, 95vw);
-  max-height: 90vh;
+  width: min(460px, 95vw);
+  max-height: 88vh;
   overflow-y: auto;
-  padding: 22px;
-  box-shadow: var(--shadow-lg);
+  padding: 20px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.35);
 }
-
 .modal-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
-
-.modal-title {
-  font-size: 1.2rem;
-  font-weight: 900;
-}
+.modal-title { font-size: 1.12rem; font-weight: 900; }
 
 .store-tier {
   border: 2px solid var(--border);
   border-radius: 16px;
-  padding: 14px;
-  margin-bottom: 10px;
+  padding: 13px;
+  margin-bottom: 9px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   cursor: pointer;
-  transition: border-color 0.15s ease, transform 0.1s ease;
 }
-.store-tier:hover { border-color: var(--primary); transform: translateY(-1px); }
-.store-tier.featured {
-  border-color: #f43f5e;
-  background: rgba(244, 63, 94, 0.05);
-}
-
-.tier-badge {
-  display: inline-block;
-  font-size: 0.64rem;
-  font-weight: 900;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: #f43f5e;
-  color: #fff;
-  margin-bottom: 4px;
-}
-
 .streak-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
-  margin: 14px 0;
+  gap: 5px;
+  margin: 12px 0;
 }
 .streak-day {
-  background: var(--bg-soft);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 8px 4px;
+  background: var(--cream-pill);
+  border-radius: 10px;
+  padding: 8px 2px;
   text-align: center;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 800;
 }
-.streak-day.done {
-  background: rgba(16, 185, 129, 0.16);
-  border-color: var(--accent-green);
-  color: var(--accent-green);
-}
-.streak-day.today {
-  border: 2px solid var(--primary);
-}
+.streak-day.done { background: #bbf7d0; color: #166534; }
+.streak-day.today { border: 2px solid var(--purple); }
 
-/* Toast */
 .toast {
   position: fixed;
-  top: 18px;
+  top: 68px;
   left: 50%;
   transform: translateX(-50%);
-  background: #111827;
+  background: #2f2636;
   color: #fff;
   padding: 10px 18px;
   border-radius: 999px;
   font-size: 0.84rem;
   font-weight: 800;
-  box-shadow: var(--shadow-lg);
-  z-index: 350;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25);
+  z-index: 450;
   display: none;
+  white-space: nowrap;
 }
 .toast.show { display: block; }
-
-@media (max-width: 640px) {
-  .liveops-bar { grid-template-columns: 1fr; gap: 8px; }
-  .toybox-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-  .toy-banner { height: 64px; }
-  .toy-emoji { font-size: 1.9rem; }
-}
 
 </style>
 </head>
 <body class="has-banner">
   <div id="pockit-toast" class="toast"></div>
 
+  <!-- 1. Quick Native-Style Splash Screen -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-logo-wrap">
+      <div class="splash-main-title">POCKIT GAMES</div>
+      <div class="splash-rainbow"></div>
+      <div class="splash-sub">OFFLINE · NO WIFI GAMES</div>
+    </div>
+    <div class="splash-loader">
+      <div class="splash-loader-txt">Loading 14+ offline games...</div>
+      <div class="splash-bar-bg">
+        <div class="splash-bar-fill" id="splash-bar-fill"></div>
+        <div class="splash-bar-pct" id="splash-bar-pct">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Minimal Top Bar (Matches App Store Reference!) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="menu-btn" id="btn-open-settings" aria-label="Settings">
+        <span class="menu-bar-top"></span>
+        <span class="menu-bar-bot"></span>
+      </button>
+
+      <div class="topbar-right">
+        <button class="energy-pill" id="hdr-coins" title="Coins & Daily Gift">
+          <span class="energy-icon">⚡</span>
+          <span id="hdr-coins-num">200</span>
+        </button>
+        <button class="remove-ads-btn" id="hdr-noads">
+          <span>🔇</span>
+          <span id="hdr-noads-txt">REMOVE ADS</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. Pure Visual 2-Column Poster Lobby -->
   <div class="shell">
-    <!-- Header -->
-    <header class="app-header">
-      <div class="brand-wrap">
-        <div class="app-icon">P</div>
-        <div>
-          <div class="brand-name">
-            <span>Pockit</span>
-            <span class="wifi-badge" id="hdr-wifi">✓ Offline Ready</span>
-            <span class="vip-crown-badge" id="hdr-vip-badge" style="display:none;">AD-FREE</span>
-          </div>
-          <div class="brand-sub">Offline No Wifi Games · Brain Puzzles & Classics</div>
-        </div>
-      </div>
-
-      <div class="header-pills">
-        <button class="pill-btn pill-coins" id="hdr-coins" title="Pocket Coins & Shop">🪙 200</button>
-        <button class="pill-btn pill-noads" id="hdr-noads">🚫 No Ads</button>
-        <button class="pill-btn" id="hdr-theme" title="Toggle Dark/Light">🌙</button>
-        <button class="pill-btn" id="hdr-sound" title="Toggle Sound">🔊</button>
-        <button class="pill-btn" id="hdr-owner" title="Owner Monetization & Ad Console">🛠️</button>
-      </div>
-    </header>
-
-    <!-- JindoBlu Live-Ops Retention Strip -->
-    <section class="liveops-bar">
-      <div class="ops-card" id="ops-streak-card">
-        <div class="ops-left">
-          <span class="ops-emoji">🔥</span>
-          <div>
-            <div class="ops-title">Daily Gift</div>
-            <div class="ops-sub" id="ops-streak-sub">Day 1 Streak</div>
-          </div>
-        </div>
-        <span class="ops-cta claimable" id="ops-streak-cta">Claim Gift!</span>
-      </div>
-
-      <div class="ops-card" id="ops-quest-card">
-        <div class="ops-left">
-          <span class="ops-emoji">🎯</span>
-          <div>
-            <div class="ops-title">Daily Quests</div>
-            <div class="ops-sub" id="ops-quest-sub">0/3 Games Played</div>
-          </div>
-        </div>
-        <span class="ops-cta" id="ops-quest-cta">View 3</span>
-      </div>
-
-      <div class="ops-card" id="ops-rank-card">
-        <div class="ops-left">
-          <span class="ops-emoji" id="ops-rank-icon">⭐</span>
-          <div>
-            <div class="ops-title" id="ops-rank-title">Pocket Rookie</div>
-            <div class="ops-sub" id="ops-rank-sub">3 wins to Bronze</div>
-          </div>
-        </div>
-        <span class="ops-cta" id="ops-rank-cta">0 Wins</span>
-      </div>
-    </section>
-
-    <!-- Toybox Lobby -->
     <main id="lobby-wrap" class="lobby-wrap">
       <nav class="cat-bar" id="cat-bar"></nav>
-      <section class="toybox-grid" id="toybox-grid"></section>
+      <section class="poster-grid" id="toybox-grid"></section>
     </main>
 
-    <!-- Active Mini-Game Stage -->
+    <!-- Active Game Stage -->
     <section id="stage-wrap" class="stage-wrap">
       <div class="stage-top">
-        <button class="btn" id="btn-exit-stage">← All Games</button>
+        <button class="btn" id="btn-exit-stage">← Games</button>
         <div class="stage-name" id="stage-name">Game</div>
-        <button class="btn" id="btn-stage-shop">🛍️ Shop</button>
+        <button class="btn" id="btn-stage-shop">⚡ Shop</button>
       </div>
       <div id="stage-canvas-area" class="stage-canvas-area"></div>
     </section>
   </div>
 
-  <!-- Sticky Bottom Ad Banner (Auto-removed when player buys $5.99 Remove Ads / $9.99 VIP) -->
+  <!-- 4. Sticky Bottom Banner Ad -->
   <aside id="sticky-ad-banner" class="sticky-ad-banner">
     <div class="ad-banner-inner">
       <div id="ad-banner-text" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
         <span class="ad-tag">AD</span><strong>JetStream eSIM:</strong> Travel 140+ Countries Without Roaming Fees
       </div>
-      <button class="btn btn-primary" id="banner-remove-btn" style="padding:4px 10px;font-size:0.72rem;white-space:nowrap;">Remove Ads ✕</button>
+      <button class="btn btn-primary" id="banner-remove-btn" style="padding:4px 9px;font-size:0.7rem;white-space:nowrap;">Remove Ads</button>
     </div>
   </aside>
 
-  <!-- Generic Store / Quests / Streak / Boost / Owner Console Modal -->
+  <!-- 5. App Store Style Full-Screen SETTINGS View -->
+  <section id="settings-screen" class="settings-screen">
+    <div class="settings-header">
+      <button class="settings-back" id="settings-back-btn">‹</button>
+      <div class="settings-title" id="st-heading">SETTINGS</div>
+      <div style="width:32px;"></div>
+    </div>
+
+    <div class="settings-body">
+      <div class="settings-quick-ops">
+        <button class="ops-mini" id="st-op-gift">🔥<br /><span id="st-gift-txt">Daily Gift</span></button>
+        <button class="ops-mini" id="st-op-quests">🎯<br /><span id="st-quest-txt">Quests</span></button>
+        <button class="ops-mini" id="st-op-owner">🛠️<br /><span>Ad Console</span></button>
+      </div>
+
+      <div class="set-slider-group">
+        <label class="set-label" id="lbl-volume">Volume</label>
+        <input type="range" min="0" max="100" value="70" class="chunky-slider" id="set-volume" />
+      </div>
+
+      <div class="set-row">
+        <span class="set-label" id="lbl-music">Music</span>
+        <button class="app-toggle" id="tog-music"><span>✓</span><span>×</span></button>
+      </div>
+
+      <div class="set-row">
+        <span class="set-label" id="lbl-dark">Dark Mode</span>
+        <button class="app-toggle" id="tog-dark"><span>✓</span><span>×</span></button>
+      </div>
+
+      <div class="set-row">
+        <span class="set-label" id="lbl-vib">Vibration</span>
+        <button class="app-toggle on" id="tog-vib"><span>✓</span><span>×</span></button>
+      </div>
+
+      <div class="set-row">
+        <span class="set-label" id="lbl-targeted">Targeted Ads</span>
+        <button class="app-toggle on" id="tog-targeted"><span>✓</span><span>×</span></button>
+      </div>
+
+      <div class="set-perf-grid">
+        <div>
+          <div class="set-slider-group" style="margin-bottom:14px;">
+            <label class="set-label" id="lbl-res">Resolution</label>
+            <input type="range" min="50" max="100" value="100" class="chunky-slider" id="set-res" />
+          </div>
+          <div class="set-slider-group" style="margin-bottom:0;">
+            <label class="set-label" id="lbl-fps">Maximum FPS</label>
+            <input type="range" min="30" max="60" step="15" value="60" class="chunky-slider" id="set-fps" />
+          </div>
+        </div>
+        <div class="fps-preview-box">
+          <div class="fps-num"><span id="fps-display">60</span><br />FPS</div>
+          <div class="fps-ball" id="fps-ball"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:8px;">
+        <div class="set-label" id="lbl-lang" style="margin-bottom:10px;">Language</div>
+        <button class="lang-btn" id="btn-set-lang">🌐 <span id="set-lang-txt">System Language (EN)</span></button>
+      </div>
+
+      <button class="restore-btn" id="btn-restore-iap">RESTORE PURCHASING</button>
+
+      <div class="settings-legal">
+        Our <a href="#terms" id="lnk-terms">Terms</a> and <a href="#privacy" id="lnk-privacy">Privacy Policy</a>.
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Plum/Mauve "PLAY WITHOUT INTERRUPTIONS" Paywall -->
+  <section id="paywall-screen" class="paywall-screen">
+    <button class="paywall-close" id="paywall-close-btn">✕</button>
+    <div class="paywall-title" id="pw-title">PLAY WITHOUT<br />INTERRUPTIONS</div>
+
+    <div class="paywall-benefits">
+      <div class="benefit-card">
+        <div class="benefit-icon" style="background:#ffe4e6;">📢</div>
+        <div>
+          <div class="benefit-text"><span class="benefit-red">REMOVE</span><br />OBLIGATORY ADS</div>
+        </div>
+      </div>
+
+      <div class="benefit-card">
+        <div class="benefit-icon" style="background:#fef3c7;">📱</div>
+        <div>
+          <div class="benefit-text"><span class="benefit-red">REMOVE</span> BOTTOM<br />BANNER ADS</div>
+        </div>
+      </div>
+
+      <div class="benefit-card">
+        <div class="benefit-icon" style="background:#dcfce7;">💡</div>
+        <div>
+          <div class="benefit-text"><span class="benefit-green">KEEP</span> OPTIONAL ADS<br />FOR REWARDS</div>
+          <div class="benefit-sub">e.g. Hint, Undo, Extra Tube, Defuse, etc</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="paywall-price">US$5.99</div>
+    <button class="paywall-buy-btn" id="paywall-buy-btn">BUY</button>
+    <button class="paywall-more-link" id="paywall-more-btn">More Options: $9.99 VIP · Coin Packs · License Code</button>
+  </section>
+
+  <!-- Generic Boost / Shop / Quests / Streak / Owner Console Modal -->
   <div id="modal-generic" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-head">
@@ -761,7 +1294,7 @@ canvas.play-canvas {
     </div>
   </div>
 
-  <!-- Full-Screen Interstitial / Rewarded Video Ad Player Modal -->
+  <!-- Full-Screen Interstitial / Rewarded Ad Player Modal -->
   <div id="modal-ad" class="modal-backdrop">
     <div class="modal-card" id="modal-ad-body"></div>
   </div>
@@ -861,11 +1394,11 @@ window.POCKIT_CONFIG = {
 };
 
 // ============================================================================
-// POCKIT CORE ENGINE: Live-Ops Retention, 3-Format Ad Mediation & IAP Store
+// POCKIT CORE ENGINE v2: App-Store Visual Toybox, Full Settings & Plum Paywall
 // ============================================================================
 (function () {
   const CFG = window.POCKIT_CONFIG;
-  const SAVE_KEY = 'pockit_western_save_v1';
+  const SAVE_KEY = 'pockit_western_save_v2';
 
   function todayStr() {
     const d = new Date();
@@ -874,8 +1407,14 @@ window.POCKIT_CONFIG = {
 
   function defaultSave() {
     return {
-      theme: 'light', // JindoBlu defaults to clean bright pastel card UI, with 1-tap Dark toggle!
-      sound: true,
+      lang: 'en',            // 'en' | 'zh'
+      theme: 'light',        // Cream App Store default, Dark Mode toggle inside Settings
+      volume: 70,            // 0..100 slider
+      music: false,          // Gentle ambient cabin chord loop toggle
+      vibration: true,       // Haptic feedback toggle
+      targetedAds: true,     // Ad privacy toggle
+      resolution: 100,       // 50..100 slider
+      maxFps: 60,            // 30 | 45 | 60 slider
       simulateOffline: false,
       coins: CFG.economy.startingCoins,
       noAds: false,
@@ -885,25 +1424,9 @@ window.POCKIT_CONFIG = {
       totalWins: 0,
       roundsSinceAd: 0,
       lastInterstitialTs: 0,
-      streak: {
-        day: 1,
-        lastClaimDate: '',
-        claimedToday: false
-      },
-      quests: {
-        date: todayStr(),
-        playedIds: [],
-        winsToday: 0,
-        highScoreHit: false,
-        claimed: {}
-      },
-      analytics: {
-        bannerImps: 0,
-        interstitialImps: 0,
-        rewardedImps: 0,
-        iapOrders: 0,
-        iapRevenue: 0
-      },
+      streak: { day: 1, lastClaimDate: '', claimedToday: false },
+      quests: { date: todayStr(), playedIds: [], winsToday: 0, highScoreHit: false, claimed: {} },
+      analytics: { bannerImps: 0, interstitialImps: 0, rewardedImps: 0, iapOrders: 0, iapRevenue: 0 },
       customConfig: {
         mode: CFG.monetization.mode,
         googleAdClient: CFG.monetization.ads.googleAdClient,
@@ -916,10 +1439,10 @@ window.POCKIT_CONFIG = {
   function loadSave() {
     const base = defaultSave();
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
+      const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('pockit_western_save_v1');
       if (!raw) return base;
       const p = JSON.parse(raw);
-      const merged = Object.assign({}, base, p, {
+      const m = Object.assign({}, base, p, {
         unlocked: Object.assign({}, base.unlocked, p.unlocked || {}),
         best: Object.assign({}, base.best, p.best || {}),
         streak: Object.assign({}, base.streak, p.streak || {}),
@@ -927,170 +1450,139 @@ window.POCKIT_CONFIG = {
         analytics: Object.assign({}, base.analytics, p.analytics || {}),
         customConfig: Object.assign({}, base.customConfig, p.customConfig || {})
       });
-      // Daily rollover check
       const td = todayStr();
-      if (merged.quests.date !== td) {
-        merged.quests = { date: td, playedIds: [], winsToday: 0, highScoreHit: false, claimed: {} };
-      }
-      if (merged.streak.lastClaimDate !== td) {
-        merged.streak.claimedToday = false;
-      }
-      return merged;
+      if (m.quests.date !== td) m.quests = { date: td, playedIds: [], winsToday: 0, highScoreHit: false, claimed: {} };
+      if (m.streak.lastClaimDate !== td) m.streak.claimedToday = false;
+      return m;
     } catch (e) {
       return base;
     }
   }
 
   const state = loadSave();
+  function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+  function isOfflineNow() { return state.simulateOffline || (typeof navigator !== 'undefined' && navigator.onLine === false); }
+  function bi(en, zh) { return state.lang === 'zh' ? zh : en; }
 
-  function save() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
-  }
+  // Game Poster Artwork & Sticker Mapping (pure high-impact App Store cards!)
+  const POSTER_META = {
+    watersort:  { img: './assets/watersort.jpg',   titleColor: '#38bdf8', bar: '#38bdf8', darkBg: true,  sticker: 'popular' },
+    link2248:   { img: './assets/link2248.jpg',    titleColor: '#db2777', bar: '#ec4899', darkBg: false, sticker: 'new' },
+    wordle:     { img: './assets/wordle.jpg',      titleColor: '#059669', bar: '#10b981', darkBg: false },
+    connect4:   { img: './assets/connect4.jpg',    titleColor: '#ffffff', bar: '#fde047', darkBg: true },
+    checkers:   { img: './assets/checkers.jpg',    titleColor: '#b91c1c', bar: '#dc2626', darkBg: false },
+    solitaire:  { fallback: 'solitaire',             titleColor: '#fde68a', bar: '#34d399', darkBg: true },
+    blockblast: { img: './assets/blockblast.jpg',  titleColor: '#c084fc', bar: '#a855f7', darkBg: true },
+    dotsboxes:  { img: './assets/dotsboxes.jpg',   titleColor: '#2563eb', bar: '#3b82f6', darkBg: false },
+    hangman:    { img: './assets/hangman.jpg',     titleColor: '#e11d48', bar: '#fb7185', darkBg: false },
+    simon:      { fallback: 'simon',                 titleColor: '#facc15', bar: '#f59e0b', darkBg: true },
+    sudoku:     { fallback: 'sudoku',                titleColor: '#1d4ed8', bar: '#3b82f6', darkBg: false },
+    mines:      { img: './assets/mines.jpg',       titleColor: '#f87171', bar: '#ef4444', darkBg: true },
+    g2048:      { img: './assets/g2048.jpg',       titleColor: '#fbbf24', bar: '#f59e0b', darkBg: true },
+    brick:      { fallback: 'brick',                 titleColor: '#22d3ee', bar: '#06b6d4', darkBg: true }
+  };
 
-  function isOfflineNow() {
-    return state.simulateOffline || (typeof navigator !== 'undefined' && navigator.onLine === false);
-  }
-
-  // Synthesized crisp mobile game UI audio (100% zero external asset files)
+  // Synthesized Audio + Gentle Ambient Flight Music Pad
   let ac = null;
-  function sfx(kind) {
-    if (!state.sound) return;
-    try {
+  let musicIv = null;
+  function ensureAC() {
+    if (!ac) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!ac) ac = new AC();
-      if (ac.state === 'suspended') ac.resume();
-      const o = ac.createOscillator();
-      const g = ac.createGain();
-      o.connect(g); g.connect(ac.destination);
-      const t = ac.currentTime;
+      if (AC) ac = new AC();
+    }
+    if (ac && ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+
+  function sfx(kind) {
+    if (state.vibration && navigator.vibrate) {
+      try {
+        if (kind === 'tap') navigator.vibrate(10);
+        else if (kind === 'good' || kind === 'coin') navigator.vibrate(18);
+        else if (kind === 'win') navigator.vibrate([22, 30, 30]);
+        else if (kind === 'fail') navigator.vibrate([40, 25, 40]);
+      } catch (e) {}
+    }
+    const vol = (state.volume !== undefined ? state.volume : 70) / 100;
+    if (vol <= 0.01) return;
+    try {
+      const ctx = ensureAC();
+      if (!ctx) return;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      const t = ctx.currentTime;
       if (kind === 'tap') {
         o.type = 'sine'; o.frequency.setValueAtTime(560, t);
-        g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+        g.gain.setValueAtTime(0.06 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
         o.start(t); o.stop(t + 0.05);
       } else if (kind === 'coin' || kind === 'good') {
         o.type = 'triangle';
         o.frequency.setValueAtTime(660, t); o.frequency.setValueAtTime(990, t + 0.06);
-        g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        g.gain.setValueAtTime(0.09 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
         o.start(t); o.stop(t + 0.18);
       } else if (kind === 'win') {
         o.type = 'triangle';
         [523, 659, 784, 1046].forEach(function (f, i) { o.frequency.setValueAtTime(f, t + i * 0.08); });
-        g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        g.gain.setValueAtTime(0.1 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
         o.start(t); o.stop(t + 0.42);
       } else if (kind === 'fail') {
         o.type = 'sawtooth';
         o.frequency.setValueAtTime(210, t); o.frequency.linearRampToValueAtTime(125, t + 0.2);
-        g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        g.gain.setValueAtTime(0.055 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
         o.start(t); o.stop(t + 0.22);
       }
     } catch (e) {}
   }
 
+  function syncAmbientMusic() {
+    clearInterval(musicIv);
+    musicIv = null;
+    if (!state.music) return;
+    const notes = [261.6, 329.6, 392.0, 493.9, 392.0, 329.6];
+    let idx = 0;
+    musicIv = setInterval(function () {
+      const vol = (state.volume !== undefined ? state.volume : 70) / 100;
+      if (!state.music || vol <= 0.01) return;
+      try {
+        const ctx = ensureAC(); if (!ctx) return;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(notes[idx % notes.length], ctx.currentTime);
+        idx++;
+        g.gain.setValueAtTime(0.001, ctx.currentTime);
+        g.gain.linearRampToValueAtTime(0.025 * vol, ctx.currentTime + 0.6);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 2.4);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 2.5);
+      } catch (e) {}
+    }, 2600);
+  }
+
   function toast(msg) {
-    const el = document.getElementById('pockit-toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(el._t);
-    el._t = setTimeout(function () { el.classList.remove('show'); }, 2400);
+    const el = document.getElementById('pockit-toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('show'); }, 2400);
   }
 
   function addCoins(n, reason) {
-    state.coins = Math.max(0, state.coins + n);
-    save();
-    refreshHeader();
-    if (n > 0) {
-      sfx('coin');
-      toast('+' + n + ' 🪙 ' + (reason || 'Coins Earned!'));
-    }
+    state.coins = Math.max(0, state.coins + n); save(); refreshHeader();
+    if (n > 0) { sfx('coin'); toast('+' + n + ' ⚡ ' + (reason || 'Coins Earned!')); }
   }
-
   function spendCoins(n) {
     if (state.coins < n) return false;
-    state.coins -= n;
-    save();
-    refreshHeader();
-    return true;
+    state.coins -= n; save(); refreshHeader(); return true;
   }
 
-  // Player Rank Progression (Rookie -> Grandmaster)
-  function getRankInfo() {
-    const w = state.totalWins;
-    if (w >= 30) return { title: 'Grandmaster', icon: '👑', next: 'Max Rank' };
-    if (w >= 15) return { title: 'Gold Pro', icon: '🥇', next: (30 - w) + ' wins to Grandmaster' };
-    if (w >= 7)  return { title: 'Silver Ace', icon: '🥈', next: (15 - w) + ' wins to Gold' };
-    if (w >= 3)  return { title: 'Bronze Solver', icon: '🥉', next: (7 - w) + ' wins to Silver' };
-    return { title: 'Pocket Rookie', icon: '⭐', next: (3 - w) + ' wins to Bronze' };
-  }
-
-  // ==========================================================================
-  // DAILY QUESTS & RECORDING GAME EVENTS
-  // ==========================================================================
   const QUEST_DEFS = [
-    {
-      id: 'q_variety',
-      title: 'Toybox Explorer',
-      desc: 'Play 3 different mini-games today',
-      reward: 75,
-      progress: function () { return [Math.min(3, state.quests.playedIds.length), 3]; }
-    },
-    {
-      id: 'q_wins',
-      title: 'Puzzle Champion',
-      desc: 'Win or complete 2 game rounds today',
-      reward: 90,
-      progress: function () { return [Math.min(2, state.quests.winsToday), 2]; }
-    },
-    {
-      id: 'q_score',
-      title: 'Brain Streak',
-      desc: 'Score 100+ pts or beat a puzzle today',
-      reward: 110,
-      progress: function () { return [state.quests.highScoreHit ? 1 : 0, 1]; }
-    }
+    { id: 'q_variety', title: 'Toybox Explorer', desc: 'Play 3 different mini-games today', reward: 75, progress: function () { return [Math.min(3, state.quests.playedIds.length), 3]; } },
+    { id: 'q_wins', title: 'Puzzle Champion', desc: 'Win or complete 2 game rounds today', reward: 90, progress: function () { return [Math.min(2, state.quests.winsToday), 2]; } },
+    { id: 'q_score', title: 'Brain Streak', desc: 'Score 100+ pts or beat a puzzle today', reward: 110, progress: function () { return [state.quests.highScoreHit ? 1 : 0, 1]; } }
   ];
 
-  function countClaimableQuests() {
-    let c = 0;
-    QUEST_DEFS.forEach(function (q) {
-      const p = q.progress();
-      if (p[0] >= p[1] && !state.quests.claimed[q.id]) c++;
-    });
-    return c;
+  function recordGameStart(gid) {
+    if (state.quests.playedIds.indexOf(gid) === -1) { state.quests.playedIds.push(gid); save(); }
   }
-
-  function recordGameStart(gameId) {
-    if (state.quests.playedIds.indexOf(gameId) === -1) {
-      state.quests.playedIds.push(gameId);
-      save();
-      refreshHeader();
-    }
-  }
-
-  function recordWin(gameId, coinReward, bestValue, bestMode) {
-    state.totalWins++;
-    state.quests.winsToday++;
-    state.quests.highScoreHit = true;
-    state.roundsSinceAd++;
-    if (bestValue !== undefined && bestValue !== null) {
-      setBest(gameId, bestValue, bestMode || 'max');
-    }
-    if (coinReward && coinReward > 0) {
-      addCoins(coinReward, 'Victory Bonus!');
-    } else {
-      save();
-      refreshHeader();
-    }
-  }
-
-  function recordScore(gameId, scoreVal, bestMode) {
-    if (scoreVal >= 100) state.quests.highScoreHit = true;
-    setBest(gameId, scoreVal, bestMode || 'max');
-    save();
-    refreshHeader();
-  }
-
   function setBest(id, val, mode) {
     const cur = state.best[id];
     if (cur === undefined || cur === null) state.best[id] = val;
@@ -1098,844 +1590,549 @@ window.POCKIT_CONFIG = {
     else if (mode !== 'min' && val > cur) state.best[id] = val;
     save();
   }
-
-  function getBest(id, fallback) {
-    return state.best[id] !== undefined ? state.best[id] : (fallback !== undefined ? fallback : null);
+  function getBest(id, fb) { return state.best[id] !== undefined ? state.best[id] : (fb !== undefined ? fb : null); }
+  function recordWin(gid, coinReward, bv, bm) {
+    state.totalWins++; state.quests.winsToday++; state.quests.highScoreHit = true; state.roundsSinceAd++;
+    if (bv !== undefined && bv !== null) setBest(gid, bv, bm || 'max');
+    if (coinReward > 0) addCoins(coinReward, 'Victory!'); else save();
   }
+  function recordScore(gid, sv, bm) { if (sv >= 100) state.quests.highScoreHit = true; setBest(gid, sv, bm || 'max'); save(); }
 
   // ==========================================================================
-  // 3-FORMAT AD MEDIATION ENGINE (Banner + Interstitial + Rewarded Video)
+  // AD MEDIATION + PAYWALL + STORE
   // ==========================================================================
   const SAMPLE_ADS = [
-    { brand: 'JetStream eSIM', headline: 'Travel 140+ Countries Without Roaming Fees — From $3.99', cta: 'Learn More' },
-    { brand: 'CloudRest Mask', headline: '100% Blackout Silk Sleep Mask — Boost Your Sleep Score Tonight', cta: 'Shop Now' },
-    { brand: 'BrainSpark Pro', headline: 'Can You Beat IQ Level 140? Free Daily Logic Test', cta: 'Try Free' }
+    { brand: 'JetStream eSIM', headline: 'Travel 140+ Countries Without Roaming Fees — From $3.99' },
+    { brand: 'CloudRest Mask', headline: '100% Blackout Silk Sleep Mask — Boost Your Sleep Score Tonight' },
+    { brand: 'BrainSpark Pro', headline: 'Can You Beat IQ Level 140? Free Daily Logic Test' }
   ];
   let bannerIdx = 0;
 
   function updateBannerVisibility() {
-    const bar = document.getElementById('sticky-ad-banner');
-    if (!bar) return;
+    const bar = document.getElementById('sticky-ad-banner'); if (!bar) return;
     if (state.noAds || state.vip || !CFG.monetization.ads.enabled) {
-      bar.classList.add('hidden');
-      document.body.classList.remove('has-banner');
-      return;
+      bar.classList.add('hidden'); document.body.classList.remove('has-banner'); return;
     }
-    bar.classList.remove('hidden');
-    document.body.classList.add('has-banner');
-    rotateBannerCreative();
+    bar.classList.remove('hidden'); document.body.classList.add('has-banner'); rotateBannerCreative();
   }
 
   function rotateBannerCreative() {
     if (state.noAds || state.vip) return;
-    const slot = document.getElementById('ad-banner-text');
-    if (!slot) return;
-    state.analytics.bannerImps++;
-    save();
-    if (isOfflineNow()) {
-      slot.innerHTML = '<span class="ad-tag">OFFLINE</span><strong>Hate interruptions?</strong> Go 100% Ad-Free Forever + Unlock All Games!';
-    } else {
-      const ad = SAMPLE_ADS[bannerIdx % SAMPLE_ADS.length];
-      bannerIdx++;
+    const slot = document.getElementById('ad-banner-text'); if (!slot) return;
+    state.analytics.bannerImps++; save();
+    if (isOfflineNow()) slot.innerHTML = '<span class="ad-tag">OFFLINE</span><strong>Hate ads?</strong> Remove forever ($5.99)!';
+    else {
+      const ad = SAMPLE_ADS[bannerIdx % SAMPLE_ADS.length]; bannerIdx++;
       slot.innerHTML = '<span class="ad-tag">AD</span><strong>' + ad.brand + ':</strong> ' + ad.headline;
     }
   }
 
-  // Natural transition Interstitial (JindoBlu frequency cap: every N rounds + 75s cooldown)
+  function openPaywall() {
+    document.getElementById('paywall-screen').classList.add('open');
+  }
+  function closePaywall() {
+    document.getElementById('paywall-screen').classList.remove('open');
+  }
+
+  function showAdModal(opts) {
+    const modal = document.getElementById('modal-ad'), body = document.getElementById('modal-ad-body');
+    if (!modal || !body) { if (opts.onComplete) opts.onComplete(true); return; }
+    let left = opts.seconds;
+    const isRw = opts.kind === 'rewarded';
+    const ad = SAMPLE_ADS[Math.floor(Math.random() * SAMPLE_ADS.length)];
+    function draw() {
+      body.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+          '<span class="ad-tag" style="font-size:0.7rem;padding:4px 8px;">' + (opts.offline ? 'OFFLINE PROMO' : (isRw ? 'REWARDED VIDEO' : 'SPONSORED AD')) + '</span>' +
+          (left > 0 ? '<span style="font-weight:900;font-size:0.85rem;color:var(--text-muted);">' + (isRw ? 'Reward in ' : 'Skip in ') + left + 's</span>' : '<button class="btn btn-primary" id="ad-close-btn">' + (isRw ? '🎁 Claim ✕' : 'Skip ✕') + '</button>') +
+        '</div>' +
+        '<div style="border-radius:18px;padding:24px 16px;text-align:center;color:#fff;background:linear-gradient(135deg,#8c5591,#ec4899);margin-bottom:12px;">' +
+          '<div style="font-size:2.4rem;margin-bottom:6px;">' + (opts.offline ? '👑' : '🚀') + '</div>' +
+          '<div style="font-weight:900;font-size:1.14rem;margin-bottom:6px;">' + (opts.offline ? 'Playing in Airplane Mode?' : ad.brand) + '</div>' +
+          '<div style="font-size:0.86rem;opacity:0.94;">' + (opts.offline ? 'Upgrade for 100% zero interruptions & all 14 games unlocked!' : ad.headline) + '</div>' +
+        '</div>' +
+        '<button class="btn" id="ad-upsell-noads" style="width:100%;">🚫 Play Without Interruptions (US$5.99)</button>';
+      const cb = body.querySelector('#ad-close-btn');
+      if (cb) cb.onclick = function () { clearInterval(iv); modal.classList.remove('open'); if (opts.onComplete) opts.onComplete(true); };
+      body.querySelector('#ad-upsell-noads').onclick = function () { clearInterval(iv); modal.classList.remove('open'); openPaywall(); };
+    }
+    modal.classList.add('open'); draw();
+    const iv = setInterval(function () { left--; if (left <= 0) { left = 0; clearInterval(iv); } draw(); }, 1000);
+  }
+
   function maybeShowInterstitial(placement, onDone, forceTest) {
     const finish = typeof onDone === 'function' ? onDone : function () {};
     if (!forceTest) {
       if (state.noAds || state.vip || !CFG.monetization.ads.enabled) { finish(); return; }
-      const now = Date.now();
-      const elapsedSec = (now - (state.lastInterstitialTs || 0)) / 1000;
-      if (state.roundsSinceAd < CFG.monetization.ads.interstitialEveryNRounds || elapsedSec < CFG.monetization.ads.interstitialCooldownSec) {
-        finish();
-        return;
-      }
+      const elapsed = (Date.now() - (state.lastInterstitialTs || 0)) / 1000;
+      if (state.roundsSinceAd < CFG.monetization.ads.interstitialEveryNRounds || elapsed < CFG.monetization.ads.interstitialCooldownSec) { finish(); return; }
     }
-
-    state.roundsSinceAd = 0;
-    state.lastInterstitialTs = Date.now();
-    state.analytics.interstitialImps++;
-    save();
-
-    // Production Google H5 Games Ad Placement API hook if configured & online
+    state.roundsSinceAd = 0; state.lastInterstitialTs = Date.now(); state.analytics.interstitialImps++; save();
     if (!isOfflineNow() && state.customConfig.mode === 'production' && typeof window.adBreak === 'function') {
-      window.adBreak({
-        type: 'next',
-        name: placement || 'game_transition',
-        adBreakDone: function () { finish(); }
-      });
-      return;
+      window.adBreak({ type: 'next', name: placement || 'game_transition', adBreakDone: finish }); return;
     }
-
-    // Visual Interactive Interstitial (Online Sponsor or Offline Cached VIP House Card)
-    showAdModal({
-      kind: 'interstitial',
-      offline: isOfflineNow(),
-      seconds: 3,
-      onComplete: finish
-    });
+    showAdModal({ kind: 'interstitial', offline: isOfflineNow(), seconds: 3, onComplete: finish });
   }
 
-  // Opt-In Rewarded Video Ad
-  function showRewardedAd(rewardLabel, onRewarded) {
-    if (state.vip) {
-      toast('👑 VIP Instant Free Boost!');
-      if (onRewarded) onRewarded();
-      return;
-    }
-
-    if (isOfflineNow()) {
-      toast('✈️ Offline Mode: No video network! Use Coins 🪙 or unlock VIP.');
-      openStoreModal();
-      return;
-    }
-
-    // Production Google H5 adBreak rewarded hook
+  function showRewardedAd(label, onRw) {
+    if (state.vip) { toast('👑 VIP Free Boost!'); if (onRw) onRw(); return; }
+    if (isOfflineNow()) { toast('✈️ Offline: Use Coins ⚡ or upgrade!'); openPaywall(); return; }
     if (state.customConfig.mode === 'production' && typeof window.adBreak === 'function') {
-      window.adBreak({
-        type: 'reward',
-        name: rewardLabel || 'powerup',
-        beforeReward: function (showAdFn) { showAdFn(); },
-        adViewed: function () {
-          state.analytics.rewardedImps++;
-          save();
-          if (onRewarded) onRewarded();
-        },
-        adDismissed: function () {
-          toast('Video skipped — watch until the end to claim reward.');
-        }
-      });
+      window.adBreak({ type: 'reward', name: label || 'powerup', beforeReward: function (fn) { fn(); }, adViewed: function () { state.analytics.rewardedImps++; save(); if (onRw) onRw(); }, adDismissed: function () {} });
       return;
     }
-
-    showAdModal({
-      kind: 'rewarded',
-      rewardLabel: rewardLabel,
-      offline: false,
-      seconds: CFG.monetization.ads.rewardedDurationSec || 5,
-      onComplete: function (completed) {
-        if (completed) {
-          state.analytics.rewardedImps++;
-          save();
-          sfx('win');
-          if (onRewarded) onRewarded();
-        }
-      }
-    });
+    showAdModal({ kind: 'rewarded', rewardLabel: label, offline: false, seconds: CFG.monetization.ads.rewardedDurationSec || 5, onComplete: function (ok) { if (ok) { state.analytics.rewardedImps++; save(); sfx('win'); if (onRw) onRw(); } } });
   }
 
-  function showAdModal(opts) {
-    const modal = document.getElementById('modal-ad');
-    const body = document.getElementById('modal-ad-body');
-    if (!modal || !body) { if (opts.onComplete) opts.onComplete(true); return; }
-
-    let left = opts.seconds;
-    const isRewarded = opts.kind === 'rewarded';
-    const ad = SAMPLE_ADS[Math.floor(Math.random() * SAMPLE_ADS.length)];
-
-    function renderFrame() {
-      body.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
-          '<span class="ad-tag" style="font-size:0.7rem;padding:4px 8px;">' +
-            (opts.offline ? 'OFFLINE PROMO' : (isRewarded ? 'REWARDED VIDEO AD' : 'SPONSORED INTERSTITIAL')) +
-          '</span>' +
-          (left > 0
-            ? '<span style="font-weight:900;font-size:0.85rem;color:var(--text-muted);">' + (isRewarded ? 'Reward in ' : 'Skip in ') + left + 's</span>'
-            : '<button class="btn btn-primary" id="ad-close-btn">' + (isRewarded ? '🎁 Claim Reward ✕' : 'Skip Ad ✕') + '</button>') +
-        '</div>' +
-        '<div style="border-radius:18px;padding:26px 18px;text-align:center;color:#fff;background:linear-gradient(135deg,#4f46e5,#ec4899);margin-bottom:14px;">' +
-          '<div style="font-size:2.6rem;margin-bottom:8px;">' + (opts.offline ? '👑' : '🚀') + '</div>' +
-          '<div style="font-weight:900;font-size:1.18rem;margin-bottom:6px;">' +
-            (opts.offline ? 'Playing in Airplane Mode?' : ad.brand) +
-          '</div>' +
-          '<div style="font-size:0.88rem;opacity:0.93;line-height:1.45;margin-bottom:14px;">' +
-            (opts.offline
-              ? 'Upgrade to VIP All-Access for 100% zero interruptions, all 14 games unlocked & unlimited hints offline!'
-              : ad.headline) +
-          '</div>' +
-          (isRewarded
-            ? '<div style="font-size:0.8rem;font-weight:800;background:rgba(0,0,0,0.25);display:inline-block;padding:5px 12px;border-radius:999px;">Reward: ' + (opts.rewardLabel || 'Free Boost') + '</div>'
-            : '') +
-        '</div>' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-          '<button class="btn" id="ad-upsell-noads" style="flex:1;">🚫 Remove All Ads Forever ($5.99)</button>' +
-          (isRewarded && left > 0 ? '<button class="btn" id="ad-cancel-rw">Cancel</button>' : '') +
-        '</div>';
-
-      const closeBtn = body.querySelector('#ad-close-btn');
-      if (closeBtn) {
-        closeBtn.onclick = function () {
-          clearInterval(iv);
-          modal.classList.remove('open');
-          if (opts.onComplete) opts.onComplete(true);
-        };
-      }
-      const cancelBtn = body.querySelector('#ad-cancel-rw');
-      if (cancelBtn) {
-        cancelBtn.onclick = function () {
-          clearInterval(iv);
-          modal.classList.remove('open');
-          toast('Reward cancelled.');
-          if (opts.onComplete) opts.onComplete(false);
-        };
-      }
-      const upsell = body.querySelector('#ad-upsell-noads');
-      if (upsell) {
-        upsell.onclick = function () {
-          clearInterval(iv);
-          modal.classList.remove('open');
-          openStoreModal();
-        };
-      }
-    }
-
-    modal.classList.add('open');
-    renderFrame();
-    const iv = setInterval(function () {
-      left--;
-      if (left <= 0) {
-        left = 0;
-        clearInterval(iv);
-      }
-      renderFrame();
-    }, 1000);
-  }
-
-  // Unified Power-Up Choice Dialog (VIP = instant free; otherwise Coins OR Watch Ad!)
-  function promptBoost(boostTitle, coinCost, onGranted) {
-    if (state.vip) {
-      sfx('good');
-      toast('👑 VIP Free Boost: ' + boostTitle);
-      onGranted();
-      return;
-    }
-
-    const modal = document.getElementById('modal-generic');
-    const titleEl = document.getElementById('modal-generic-title');
-    const bodyEl = document.getElementById('modal-generic-body');
-    titleEl.textContent = '⚡ ' + boostTitle;
-
-    const canAfford = state.coins >= coinCost;
-    const offline = isOfflineNow();
-
+  function promptBoost(title, cost, onOk) {
+    if (state.vip) { sfx('good'); toast('👑 VIP Free Boost!'); onOk(); return; }
+    const modal = document.getElementById('modal-generic'), bodyEl = document.getElementById('modal-generic-body');
+    document.getElementById('modal-generic-title').textContent = '⚡ ' + title;
+    const can = state.coins >= cost;
     bodyEl.innerHTML =
-      '<p style="margin-top:0;color:var(--text-muted);font-size:0.88rem;">Choose how to activate <strong>' + boostTitle + '</strong> (You have <strong>' + state.coins + ' 🪙</strong>):</p>' +
-      '<div style="display:flex;flex-direction:column;gap:10px;margin:14px 0;">' +
-        '<button class="btn btn-primary" id="bst-coin" style="padding:13px;justify-content:space-between;">' +
-          '<span>🪙 Spend ' + coinCost + ' Coins (Works Offline)</span>' +
-          '<span>' + (canAfford ? 'Use Now →' : 'Need More 🪙') + '</span>' +
-        '</button>' +
-        '<button class="btn btn-reward" id="bst-ad" style="padding:13px;justify-content:space-between;">' +
-          '<span>🎬 Watch Short Video</span>' +
-          '<span>' + (offline ? 'Offline' : 'FREE →') + '</span>' +
-        '</button>' +
-        '<button class="btn" id="bst-vip" style="padding:11px;justify-content:space-between;">' +
-          '<span>👑 Get Unlimited Free Boosts (VIP Pass)</span>' +
-          '<span>$9.99</span>' +
-        '</button>' +
+      '<div style="display:flex;flex-direction:column;gap:10px;">' +
+        '<button class="btn btn-primary" id="bst-coin" style="padding:13px;justify-content:space-between;"><span>⚡ Spend ' + cost + ' Coins</span><span>' + (can ? 'Use →' : 'Need More') + '</span></button>' +
+        '<button class="btn btn-reward" id="bst-ad" style="padding:13px;justify-content:space-between;"><span>🎬 Watch Optional Ad</span><span>' + (isOfflineNow() ? 'Offline' : 'FREE →') + '</span></button>' +
+        '<button class="btn" id="bst-vip" style="padding:11px;justify-content:space-between;"><span>👑 VIP Unlimited Boosts</span><span>$9.99</span></button>' +
       '</div>';
-
     modal.classList.add('open');
-
-    bodyEl.querySelector('#bst-coin').onclick = function () {
-      if (!spendCoins(coinCost)) {
-        modal.classList.remove('open');
-        toast('Not enough coins! Watch a video or grab a Coin Pack.');
-        openStoreModal();
-        return;
-      }
-      modal.classList.remove('open');
-      sfx('good');
-      onGranted();
-    };
-
-    bodyEl.querySelector('#bst-ad').onclick = function () {
-      modal.classList.remove('open');
-      showRewardedAd(boostTitle, onGranted);
-    };
-
-    bodyEl.querySelector('#bst-vip').onclick = function () {
-      modal.classList.remove('open');
-      openStoreModal();
-    };
+    bodyEl.querySelector('#bst-coin').onclick = function () { if (!spendCoins(cost)) { modal.classList.remove('open'); toast('Need ' + cost + ' ⚡'); openStoreModal(); return; } modal.classList.remove('open'); sfx('good'); onOk(); };
+    bodyEl.querySelector('#bst-ad').onclick = function () { modal.classList.remove('open'); showRewardedAd(title, onOk); };
+    bodyEl.querySelector('#bst-vip').onclick = function () { modal.classList.remove('open'); openStoreModal(); };
   }
 
-  // ==========================================================================
-  // IAP STORE, CHECKOUT FULFILLMENT & LICENSE KEY REDEMPTION
-  // ==========================================================================
-  function fulfillProduct(skuKey) {
-    const prod = CFG.monetization.iap.products[skuKey];
-    if (!prod) return;
-
-    if (skuKey === 'no_ads') {
-      state.noAds = true;
-      state.coins += 500;
-      games.forEach(function (g) { state.unlocked[g.id] = true; });
-      toast('🎉 Ads Removed Forever + All 14 Games Unlocked + 500 🪙!');
-    } else if (skuKey === 'vip_pass') {
-      state.noAds = true;
-      state.vip = true;
-      state.coins += 1000;
-      games.forEach(function (g) { state.unlocked[g.id] = true; });
-      toast('👑 VIP All-Access Activated! Unlimited Boosts & Zero Ads Forever!');
-    } else if (skuKey === 'coins_1000') {
-      state.coins += 1000;
-      toast('🪙 +1,000 Coins Added to Your Pocket!');
-    } else if (skuKey === 'coins_3500') {
-      state.coins += 3500;
-      toast('🪙 +3,500 Coins Added to Your Vault!');
-    }
-
-    state.analytics.iapOrders++;
-    state.analytics.iapRevenue = Number((state.analytics.iapRevenue + prod.priceNum).toFixed(2));
-    save();
-    sfx('win');
-    updateBannerVisibility();
-    refreshHeader();
-    renderLobbyGrid();
-  }
-
-  function buyProduct(skuKey) {
-    const prod = CFG.monetization.iap.products[skuKey];
-    if (!prod) return;
-    const liveUrl = skuKey === 'no_ads' ? state.customConfig.noAdsUrl : (skuKey === 'vip_pass' ? state.customConfig.vipUrl : prod.checkoutUrl);
-
-    if (state.customConfig.mode === 'production' && liveUrl) {
-      window.open(liveUrl, '_blank');
-      return;
-    }
-    // Sandbox 1-tap realistic Apple Pay / Google Pay / Stripe simulation sheet
-    fulfillProduct(skuKey);
-    document.getElementById('modal-generic').classList.remove('open');
+  function fulfill(sku) {
+    const p = CFG.monetization.iap.products[sku]; if (!p) return;
+    if (sku === 'no_ads') { state.noAds = true; state.coins += 500; games.forEach(function (g) { state.unlocked[g.id] = true; }); toast('🎉 Obligatory Ads Removed Forever + 500 ⚡!'); }
+    else if (sku === 'vip_pass') { state.noAds = true; state.vip = true; state.coins += 1000; games.forEach(function (g) { state.unlocked[g.id] = true; }); toast('👑 VIP All-Access Unlocked!'); }
+    else if (sku === 'coins_1000') { state.coins += 1000; toast('⚡ +1,000 Coins Added!'); }
+    else if (sku === 'coins_3500') { state.coins += 3500; toast('⚡ +3,500 Coins Added!'); }
+    state.analytics.iapOrders++; state.analytics.iapRevenue = Number((state.analytics.iapRevenue + p.priceNum).toFixed(2));
+    save(); sfx('win'); closePaywall(); updateBannerVisibility(); refreshHeader(); renderLobbyGrid();
   }
 
   function openStoreModal() {
-    const modal = document.getElementById('modal-generic');
-    const titleEl = document.getElementById('modal-generic-title');
-    const bodyEl = document.getElementById('modal-generic-body');
-    titleEl.textContent = '🛍️ Pockit Shop & No-Ads Upgrade';
-
-    const prods = CFG.monetization.iap.products;
-    const isSandbox = state.customConfig.mode !== 'production';
-
+    const modal = document.getElementById('modal-generic'), bodyEl = document.getElementById('modal-generic-body');
+    document.getElementById('modal-generic-title').textContent = '🛍️ ' + bi('Pockit Shop', 'Pockit 商城');
+    const ps = CFG.monetization.iap.products;
+    function tRow(k, p) {
+      return '<div class="store-tier" data-buy-sku="' + k + '"><div><div style="font-weight:900;">' + p.title + '</div><div style="font-size:0.74rem;color:var(--text-muted);">' + p.desc + '</div></div><button class="btn btn-primary">' + p.priceText + '</button></div>';
+    }
     bodyEl.innerHTML =
-      (isSandbox
-        ? '<div style="font-size:0.74rem;background:rgba(16,185,129,0.13);color:var(--accent-green);padding:7px 11px;border-radius:10px;margin-bottom:12px;font-weight:700;">⚡ Sandbox Test Checkout Active: Tap any tier below to test instant fulfillment & revenue tracking.</div>'
-        : '') +
-      renderTierHTML('no_ads', prods.no_ads, true, state.noAds && !state.vip ? 'OWNED ✓' : null) +
-      renderTierHTML('vip_pass', prods.vip_pass, true, state.vip ? 'VIP ACTIVE ✓' : null) +
-      renderTierHTML('coins_1000', prods.coins_1000, false, null) +
-      renderTierHTML('coins_3500', prods.coins_3500, false, null) +
-      '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:6px;">' +
-        '<input id="license-input" type="text" placeholder="Have a License Code? (e.g. POCKIT-VIP99)" style="flex:1;padding:8px 11px;border-radius:10px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text);font-size:0.8rem;" />' +
-        '<button class="btn" id="license-btn">Redeem</button>' +
-      '</div>' +
-      '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:var(--text-muted);">' +
-        '<span>🎬 Need free coins?</span>' +
-        '<button class="btn btn-reward" id="store-free-coins" style="padding:5px 11px;font-size:0.75rem;">Watch Video (+' + CFG.economy.rewardedCoinGrant + ' 🪙)</button>' +
-      '</div>';
-
+      tRow('no_ads', ps.no_ads) + tRow('vip_pass', ps.vip_pass) + tRow('coins_1000', ps.coins_1000) + tRow('coins_3500', ps.coins_3500) +
+      '<div style="margin-top:10px;display:flex;gap:6px;"><input id="license-input" type="text" placeholder="Code: POCKIT-VIP99" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--cream-pill);color:var(--text);" /><button class="btn" id="license-btn">Redeem</button></div>';
     modal.classList.add('open');
-
     bodyEl.querySelectorAll('[data-buy-sku]').forEach(function (el) {
       el.onclick = function () {
-        const sku = el.getAttribute('data-buy-sku');
-        if ((sku === 'no_ads' && state.noAds) || (sku === 'vip_pass' && state.vip)) {
-          toast('Already unlocked on this device!');
-          return;
-        }
-        buyProduct(sku);
+        const s = el.getAttribute('data-buy-sku');
+        const lu = s === 'no_ads' ? state.customConfig.noAdsUrl : (s === 'vip_pass' ? state.customConfig.vipUrl : ps[s].checkoutUrl);
+        if (state.customConfig.mode === 'production' && lu) { window.open(lu, '_blank'); return; }
+        fulfill(s); modal.classList.remove('open');
       };
     });
-
     bodyEl.querySelector('#license-btn').onclick = function () {
       const code = (bodyEl.querySelector('#license-input').value || '').trim().toUpperCase();
-      const mapped = CFG.monetization.iap.licenseCodes[code];
-      if (mapped) {
-        fulfillProduct(mapped);
-        modal.classList.remove('open');
-      } else {
-        sfx('fail');
-        toast('Invalid code. Try POCKIT-NOADS or POCKIT-VIP99');
-      }
-    };
-
-    bodyEl.querySelector('#store-free-coins').onclick = function () {
-      modal.classList.remove('open');
-      showRewardedAd('+' + CFG.economy.rewardedCoinGrant + ' Free Coins', function () {
-        addCoins(CFG.economy.rewardedCoinGrant, 'Video Reward');
-      });
+      const mp = CFG.monetization.iap.licenseCodes[code];
+      if (mp) { fulfill(mp); modal.classList.remove('open'); } else { sfx('fail'); toast('Try POCKIT-NOADS or POCKIT-VIP99'); }
     };
   }
 
-  function renderTierHTML(key, p, featured, ownedLabel) {
-    return (
-      '<div class="store-tier' + (featured ? ' featured' : '') + '" data-buy-sku="' + key + '">' +
-        '<div>' +
-          '<span class="tier-badge" style="background:' + (key === 'vip_pass' ? '#7c3aed' : (featured ? '#f43f5e' : '#0ea5e9')) + ';">' + p.badge + '</span>' +
-          '<div style="font-weight:900;font-size:0.98rem;">' + p.title + '</div>' +
-          '<div style="font-size:0.76rem;color:var(--text-muted);margin-top:2px;">' + p.desc + '</div>' +
-        '</div>' +
-        '<button class="btn btn-primary" style="min-width:86px;">' + (ownedLabel || p.priceText) + '</button>' +
-      '</div>'
-    );
-  }
-
-  // ==========================================================================
-  // DAILY STREAK MODAL & DAILY QUESTS MODAL & OWNER LIVE-OPS CONSOLE
-  // ==========================================================================
   function openStreakModal() {
-    const modal = document.getElementById('modal-generic');
-    document.getElementById('modal-generic-title').textContent = '🔥 7-Day Offline Streak';
-    const bodyEl = document.getElementById('modal-generic-body');
-    const rewards = CFG.economy.dailyStreakRewards;
-    const curDay = ((state.streak.day - 1) % 7) + 1;
-    const todayAmt = rewards[curDay - 1];
-
+    const modal = document.getElementById('modal-generic'), bodyEl = document.getElementById('modal-generic-body');
+    document.getElementById('modal-generic-title').textContent = '🔥 ' + bi('7-Day Streak', '7 日签到奖励');
+    const rw = CFG.economy.dailyStreakRewards, cd = ((state.streak.day - 1) % 7) + 1, ta = rw[cd - 1];
     let cells = '';
     for (let i = 1; i <= 7; i++) {
-      const isDone = i < curDay || (i === curDay && state.streak.claimedToday);
-      const isToday = i === curDay && !state.streak.claimedToday;
-      cells +=
-        '<div class="streak-day' + (isDone ? ' done' : '') + (isToday ? ' today' : '') + '">' +
-          '<div>D' + i + '</div>' +
-          '<div style="font-size:1.1rem;margin:3px 0;">' + (i === 7 ? '🎁' : '🪙') + '</div>' +
-          '<div>+' + rewards[i - 1] + '</div>' +
-        '</div>';
+      const dn = i < cd || (i === cd && state.streak.claimedToday), td = i === cd && !state.streak.claimedToday;
+      cells += '<div class="streak-day' + (dn ? ' done' : '') + (td ? ' today' : '') + '"><div>D' + i + '</div><div style="font-size:1.1rem;">' + (i === 7 ? '🎁' : '⚡') + '</div><div>+' + rw[i - 1] + '</div></div>';
     }
-
-    bodyEl.innerHTML =
-      '<p style="margin-top:0;font-size:0.86rem;color:var(--text-muted);">Come back daily (even without Wi-Fi!) to stack free Pocket Coins.</p>' +
-      '<div class="streak-grid">' + cells + '</div>' +
-      (state.streak.claimedToday
-        ? '<div class="banner-note">✅ Today\'s Streak Claimed! Come back tomorrow.</div>'
-        : '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-            '<button class="btn btn-primary" id="stk-claim" style="flex:1;padding:12px;">Claim +' + todayAmt + ' 🪙</button>' +
-            '<button class="btn btn-reward" id="stk-double" style="flex:1;padding:12px;">🎬 2× Claim (+' + (todayAmt * 2) + ' 🪙)</button>' +
-          '</div>');
-
+    bodyEl.innerHTML = '<div class="streak-grid">' + cells + '</div>' +
+      (state.streak.claimedToday ? '<div class="banner-note">✅ Claimed today! Come back tomorrow.</div>' :
+      '<div style="display:flex;gap:8px;"><button class="btn btn-primary" id="stk-claim" style="flex:1;">Claim +' + ta + '</button><button class="btn btn-reward" id="stk-double" style="flex:1;">🎬 2× (+' + (ta * 2) + ')</button></div>');
     modal.classList.add('open');
-
-    const c1 = bodyEl.querySelector('#stk-claim');
-    if (c1) {
-      c1.onclick = function () {
-        state.streak.claimedToday = true;
-        state.streak.lastClaimDate = todayStr();
-        state.streak.day++;
-        addCoins(todayAmt, 'Daily Streak!');
-        openStreakModal();
-      };
-    }
-    const c2 = bodyEl.querySelector('#stk-double');
-    if (c2) {
-      c2.onclick = function () {
-        modal.classList.remove('open');
-        showRewardedAd('2× Daily Streak (+' + (todayAmt * 2) + ' 🪙)', function () {
-          state.streak.claimedToday = true;
-          state.streak.lastClaimDate = todayStr();
-          state.streak.day++;
-          addCoins(todayAmt * 2, '2× Daily Streak!');
-        });
-      };
-    }
+    const c1 = bodyEl.querySelector('#stk-claim'); if (c1) c1.onclick = function () { state.streak.claimedToday = true; state.streak.lastClaimDate = todayStr(); state.streak.day++; addCoins(ta, 'Daily Gift!'); openStreakModal(); };
+    const c2 = bodyEl.querySelector('#stk-double'); if (c2) c2.onclick = function () { modal.classList.remove('open'); showRewardedAd('2× Daily Gift', function () { state.streak.claimedToday = true; state.streak.lastClaimDate = todayStr(); state.streak.day++; addCoins(ta * 2, '2× Gift!'); }); };
   }
 
   function openQuestsModal() {
-    const modal = document.getElementById('modal-generic');
-    document.getElementById('modal-generic-title').textContent = '🎯 Daily Pocket Quests';
-    const bodyEl = document.getElementById('modal-generic-body');
-
-    let html = '<p style="margin-top:0;font-size:0.84rem;color:var(--text-muted);">JindoBlu-style cross-game missions reset every midnight.</p>';
+    const modal = document.getElementById('modal-generic'), bodyEl = document.getElementById('modal-generic-body');
+    document.getElementById('modal-generic-title').textContent = '🎯 ' + bi('Daily Quests', '每日任务');
+    let html = '';
     QUEST_DEFS.forEach(function (q) {
-      const p = q.progress();
-      const done = p[0] >= p[1];
-      const claimed = !!state.quests.claimed[q.id];
-      html +=
-        '<div class="store-tier" style="cursor:default;">' +
-          '<div style="flex:1;">' +
-            '<div style="font-weight:900;font-size:0.94rem;">' + q.title + ' <span style="color:var(--primary);">(' + p[0] + '/' + p[1] + ')</span></div>' +
-            '<div style="font-size:0.76rem;color:var(--text-muted);">' + q.desc + '</div>' +
-          '</div>' +
-          (claimed
-            ? '<span style="font-weight:800;color:var(--accent-green);font-size:0.8rem;">Claimed ✓</span>'
-            : (done
-                ? '<button class="btn btn-reward" data-claim-q="' + q.id + '">Claim +' + q.reward + ' 🪙</button>'
-                : '<span style="font-weight:800;color:var(--text-muted);font-size:0.8rem;">+' + q.reward + ' 🪙</span>')) +
-        '</div>';
+      const p = q.progress(), dn = p[0] >= p[1], cl = !!state.quests.claimed[q.id];
+      html += '<div class="store-tier" style="cursor:default;"><div><div style="font-weight:900;">' + q.title + ' (' + p[0] + '/' + p[1] + ')</div><div style="font-size:0.74rem;color:var(--text-muted);">' + q.desc + '</div></div>' + (cl ? '✅' : (dn ? '<button class="btn btn-reward" data-claim-q="' + q.id + '">+' + q.reward + '</button>' : '<span style="font-weight:800;font-size:0.8rem;">+' + q.reward + '</span>')) + '</div>';
     });
-
-    bodyEl.innerHTML = html;
-    modal.classList.add('open');
-
-    bodyEl.querySelectorAll('[data-claim-q]').forEach(function (btn) {
-      btn.onclick = function () {
-        const qid = btn.getAttribute('data-claim-q');
-        const q = QUEST_DEFS.find(function (x) { return x.id === qid; });
-        if (q && !state.quests.claimed[qid]) {
-          state.quests.claimed[qid] = true;
-          addCoins(q.reward, 'Quest Complete!');
-          openQuestsModal();
-        }
+    bodyEl.innerHTML = html; modal.classList.add('open');
+    bodyEl.querySelectorAll('[data-claim-q]').forEach(function (b) {
+      b.onclick = function () {
+        const id = b.getAttribute('data-claim-q'), q = QUEST_DEFS.find(function (x) { return x.id === id; });
+        if (q && !state.quests.claimed[id]) { state.quests.claimed[id] = true; addCoins(q.reward, 'Quest Done!'); openQuestsModal(); }
       };
     });
   }
 
-  // Owner Monetization & Live-Ops Dashboard (For the non-technical founder!)
   function openOwnerModal() {
-    const modal = document.getElementById('modal-generic');
-    document.getElementById('modal-generic-title').textContent = '🛠️ Owner Ad & IAP Console (运营与变现后台)';
-    const bodyEl = document.getElementById('modal-generic-body');
-
-    // Estimated Ad eCPM calculation ($1.20 banner eCPM, $9.50 interstitial eCPM, $22.00 rewarded eCPM)
-    const estAdRev = (
-      (state.analytics.bannerImps * 0.0012) +
-      (state.analytics.interstitialImps * 0.0095) +
-      (state.analytics.rewardedImps * 0.022)
-    ).toFixed(2);
-    const totalEst = (Number(estAdRev) + Number(state.analytics.iapRevenue)).toFixed(2);
-
+    const modal = document.getElementById('modal-generic'), bodyEl = document.getElementById('modal-generic-body');
+    document.getElementById('modal-generic-title').textContent = '🛠️ Owner Ad & IAP Console';
+    const estAd = (state.analytics.bannerImps * 0.0012 + state.analytics.interstitialImps * 0.0095 + state.analytics.rewardedImps * 0.022).toFixed(2);
+    const total = (Number(estAd) + Number(state.analytics.iapRevenue)).toFixed(2);
     bodyEl.innerHTML =
-      '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">' +
         '<div class="stat"><div class="stat-lbl">Banner / Interstitial</div><div class="stat-num">' + state.analytics.bannerImps + ' / ' + state.analytics.interstitialImps + '</div></div>' +
-        '<div class="stat"><div class="stat-lbl">Rewarded Videos</div><div class="stat-num">' + state.analytics.rewardedImps + '</div></div>' +
-        '<div class="stat"><div class="stat-lbl">IAP Orders</div><div class="stat-num">' + state.analytics.iapOrders + ' ($' + state.analytics.iapRevenue.toFixed(2) + ')</div></div>' +
-        '<div class="stat"><div class="stat-lbl">Total Est. Revenue</div><div class="stat-num" style="color:var(--accent-green);">$' + totalEst + '</div></div>' +
+        '<div class="stat"><div class="stat-lbl">Rewarded / Orders</div><div class="stat-num">' + state.analytics.rewardedImps + ' / ' + state.analytics.iapOrders + '</div></div>' +
       '</div>' +
-      '<div style="font-weight:800;font-size:0.82rem;margin-bottom:6px;">🧪 1-Click Funnel Testers (一键测试广告与断网防逃单):</div>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">' +
-        '<button class="btn" id="adm-test-int">Test Interstitial Ad</button>' +
-        '<button class="btn btn-reward" id="adm-test-rw">Test Rewarded Video</button>' +
-        '<button class="btn' + (state.simulateOffline ? ' selected' : '') + '" id="adm-toggle-off">' +
-          (state.simulateOffline ? '✈️ Simulating Offline: ON' : '🌐 Simulate Airplane Offline') +
-        '</button>' +
-        '<button class="btn" id="adm-reset-vip">Reset Purchases (Test Free User)</button>' +
-      '</div>' +
-      '<div style="font-weight:800;font-size:0.82rem;margin-bottom:6px;">🔑 Live Production Keys (上线时粘贴即可切换真收款):</div>' +
-      '<div style="display:flex;flex-direction:column;gap:7px;font-size:0.78rem;">' +
-        '<input id="cfg-adsense" type="text" placeholder="Google AdSense Client ID (ca-pub-...)" value="' + (state.customConfig.googleAdClient || '') + '" style="padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text);" />' +
-        '<input id="cfg-noads-url" type="text" placeholder="Stripe / LemonSqueezy $5.99 Remove Ads URL" value="' + (state.customConfig.noAdsUrl || '') + '" style="padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text);" />' +
-        '<input id="cfg-vip-url" type="text" placeholder="Stripe / LemonSqueezy $9.99 VIP Pass URL" value="' + (state.customConfig.vipUrl || '') + '" style="padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text);" />' +
-        '<button class="btn btn-primary" id="cfg-save-btn">Save Monetization Config</button>' +
+      '<div class="banner-note" style="margin-bottom:10px;">Total Est. Revenue: $' + total + '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' +
+        '<button class="btn" id="adm-test-int">Test Interstitial</button>' +
+        '<button class="btn btn-reward" id="adm-test-rw">Test Video</button>' +
+        '<button class="btn" id="adm-toggle-off">' + (state.simulateOffline ? '✈️ Offline: ON' : '🌐 Sim Offline') + '</button>' +
+        '<button class="btn" id="adm-reset-vip">Reset Free User</button>' +
       '</div>';
-
     modal.classList.add('open');
-
-    bodyEl.querySelector('#adm-test-int').onclick = function () {
-      modal.classList.remove('open');
-      maybeShowInterstitial('owner_test', null, true);
-    };
-    bodyEl.querySelector('#adm-test-rw').onclick = function () {
-      modal.classList.remove('open');
-      showRewardedAd('+100 Test Coins', function () { addCoins(100, 'Owner Test'); });
-    };
-    bodyEl.querySelector('#adm-toggle-off').onclick = function () {
-      state.simulateOffline = !state.simulateOffline;
-      save();
-      updateBannerVisibility();
-      refreshHeader();
-      openOwnerModal();
-    };
-    bodyEl.querySelector('#adm-reset-vip').onclick = function () {
-      state.noAds = false;
-      state.vip = false;
-      state.unlocked = {};
-      save();
-      updateBannerVisibility();
-      refreshHeader();
-      renderLobbyGrid();
-      toast('Reset to Free Ad-Supported Player!');
-      openOwnerModal();
-    };
-    bodyEl.querySelector('#cfg-save-btn').onclick = function () {
-      state.customConfig.googleAdClient = bodyEl.querySelector('#cfg-adsense').value.trim();
-      state.customConfig.noAdsUrl = bodyEl.querySelector('#cfg-noads-url').value.trim();
-      state.customConfig.vipUrl = bodyEl.querySelector('#cfg-vip-url').value.trim();
-      state.customConfig.mode = (state.customConfig.noAdsUrl || state.customConfig.googleAdClient) ? 'production' : 'sandbox';
-      save();
-      toast('✅ Saved! Mode: ' + state.customConfig.mode.toUpperCase());
-      modal.classList.remove('open');
-    };
+    bodyEl.querySelector('#adm-test-int').onclick = function () { modal.classList.remove('open'); maybeShowInterstitial('owner_test', null, true); };
+    bodyEl.querySelector('#adm-test-rw').onclick = function () { modal.classList.remove('open'); showRewardedAd('+100 Coins', function () { addCoins(100, 'Test'); }); };
+    bodyEl.querySelector('#adm-toggle-off').onclick = function () { state.simulateOffline = !state.simulateOffline; save(); updateBannerVisibility(); openOwnerModal(); };
+    bodyEl.querySelector('#adm-reset-vip').onclick = function () { state.noAds = false; state.vip = false; state.unlocked = {}; save(); updateBannerVisibility(); refreshHeader(); renderLobbyGrid(); toast('Reset to Free User'); openOwnerModal(); };
   }
 
   // ==========================================================================
-  // GAME REGISTRY, SOFT-LOCK UNLOCKING & ROUTING
+  // SETTINGS SCREEN BINDING (Volume, Music, Dark Mode, Vibration, Ads, FPS, Lang)
   // ==========================================================================
-  const games = [];
-  let activeCat = 'all';
-  let activeCleanup = null;
-  let activeGame = null;
+  function syncSettingsUI() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    const set = function (id, txt) { const e = document.getElementById(id); if (e) e.textContent = txt; };
+    set('st-heading', bi('SETTINGS', '设置'));
+    set('lbl-volume', bi('Volume', '音量'));
+    set('lbl-music', bi('Music', '舒缓背景音'));
+    set('lbl-dark', bi('Dark Mode', '深色护眼模式'));
+    set('lbl-vib', bi('Vibration', '震动反馈'));
+    set('lbl-targeted', bi('Targeted Ads', '个性化广告'));
+    set('lbl-res', bi('Resolution', '清晰度'));
+    set('lbl-fps', bi('Maximum FPS', '最高帧率'));
+    set('lbl-lang', bi('Language', '语言'));
+    set('set-lang-txt', state.lang === 'zh' ? '中文 (Simplified)' : 'System Language (EN)');
+    set('btn-restore-iap', bi('RESTORE PURCHASING', '恢复已购买项目'));
+    set('hdr-noads-txt', state.vip ? 'VIP' : (state.noAds ? 'AD-FREE' : bi('REMOVE ADS', '去广告')));
 
-  function registerGame(def) {
-    games.push(def);
+    document.getElementById('set-volume').value = state.volume;
+    document.getElementById('set-res').value = state.resolution;
+    document.getElementById('set-fps').value = state.maxFps;
+    document.getElementById('fps-display').textContent = state.maxFps;
+    const ball = document.getElementById('fps-ball');
+    if (ball) ball.style.animationDuration = state.maxFps >= 60 ? '0.65s' : (state.maxFps >= 45 ? '1.0s' : '1.45s');
+
+    document.getElementById('tog-music').classList.toggle('on', !!state.music);
+    document.getElementById('tog-dark').classList.toggle('on', state.theme === 'dark');
+    document.getElementById('tog-vib').classList.toggle('on', !!state.vibration);
+    document.getElementById('tog-targeted').classList.toggle('on', !!state.targetedAds);
   }
 
-  function isGameUnlocked(g) {
-    return !g.lockedByDefault || state.noAds || state.vip || !!state.unlocked[g.id];
+  function refreshHeader() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    const numEl = document.getElementById('hdr-coins-num'); if (numEl) numEl.textContent = state.coins;
+    const btn = document.getElementById('hdr-noads');
+    const txt = document.getElementById('hdr-noads-txt');
+    if (btn && txt) {
+      btn.classList.toggle('vip-on', state.noAds || state.vip);
+      txt.textContent = state.vip ? 'VIP ACTIVE' : (state.noAds ? 'AD-FREE' : bi('REMOVE ADS', '去广告'));
+    }
   }
 
-  function promptUnlockGame(g) {
-    const cost = CFG.economy.unlockGameCost;
-    const modal = document.getElementById('modal-generic');
-    document.getElementById('modal-generic-title').textContent = '🔓 Unlock ' + g.title;
-    const bodyEl = document.getElementById('modal-generic-body');
-
-    bodyEl.innerHTML =
-      '<div style="text-align:center;padding:12px 0;">' +
-        '<div style="font-size:3rem;">' + g.icon + '</div>' +
-        '<div style="font-weight:900;font-size:1.1rem;margin:6px 0;">' + g.title + '</div>' +
-        '<div style="font-size:0.84rem;color:var(--text-muted);">' + g.desc + '</div>' +
-      '</div>' +
-      '<div style="display:flex;flex-direction:column;gap:9px;margin-top:10px;">' +
-        '<button class="btn btn-primary" id="ulk-coins" style="padding:12px;">🪙 Unlock Permanently (' + cost + ' Coins)</button>' +
-        '<button class="btn btn-reward" id="ulk-ad" style="padding:12px;">🎬 Watch 1 Short Video to Unlock FREE</button>' +
-        '<button class="btn" id="ulk-noads" style="padding:11px;">🚫 Unlock ALL 14 Games + Remove Ads ($5.99)</button>' +
-      '</div>';
-
-    modal.classList.add('open');
-
-    bodyEl.querySelector('#ulk-coins').onclick = function () {
-      if (!spendCoins(cost)) {
-        modal.classList.remove('open');
-        toast('Need ' + cost + ' 🪙! Watch a video or grab a Coin Pack.');
-        openStoreModal();
-        return;
-      }
-      state.unlocked[g.id] = true;
-      save();
-      modal.classList.remove('open');
-      sfx('win');
-      renderLobbyGrid();
-      launchGame(g.id);
-    };
-
-    bodyEl.querySelector('#ulk-ad').onclick = function () {
-      modal.classList.remove('open');
-      showRewardedAd('Unlock ' + g.title, function () {
-        state.unlocked[g.id] = true;
-        save();
-        renderLobbyGrid();
-        launchGame(g.id);
-      });
-    };
-
-    bodyEl.querySelector('#ulk-noads').onclick = function () {
-      modal.classList.remove('open');
-      openStoreModal();
-    };
-  }
+  // ==========================================================================
+  // PURE VISUAL 2-COLUMN POSTER LOBBY (ZERO CLUTTER, INSTANT RECOGNITION)
+  // ==========================================================================
+  const games = []; let activeCat = 'all', activeCleanup = null;
+  function registerGame(def) { games.push(def); }
+  function isUnlocked(g) { return !g.lockedByDefault || state.noAds || state.vip || !!state.unlocked[g.id]; }
 
   function renderCategories() {
-    const el = document.getElementById('cat-bar');
-    if (!el) return;
+    const el = document.getElementById('cat-bar'); if (!el) return;
     const cats = [
-      { id: 'all', label: '🔥 All Games (' + games.length + ')' },
-      { id: 'brain', label: '🧠 Brain & Logic' },
-      { id: 'word', label: '🔤 Words & Cards' },
-      { id: '2p', label: '👥 2-Player Board' },
-      { id: 'arcade', label: '🕹️ Retro Arcade' }
+      { id: 'all', label: bi('ALL (' + games.length + ')', '全部 (' + games.length + ')') },
+      { id: 'brain', label: bi('BRAIN', '益智') },
+      { id: 'word', label: bi('WORDS & CARDS', '猜词与纸牌') },
+      { id: '2p', label: bi('2 PLAYER', '双人同屏') },
+      { id: 'arcade', label: bi('ARCADE', '街机') }
     ];
     el.innerHTML = '';
     cats.forEach(function (c) {
       const b = document.createElement('button');
       b.className = 'cat-chip' + (activeCat === c.id ? ' active' : '');
       b.textContent = c.label;
-      b.onclick = function () {
-        sfx('tap');
-        activeCat = c.id;
-        renderCategories();
-        renderLobbyGrid();
-      };
+      b.onclick = function () { sfx('tap'); activeCat = c.id; renderCategories(); renderLobbyGrid(); };
       el.appendChild(b);
     });
   }
 
   function renderLobbyGrid() {
-    const grid = document.getElementById('toybox-grid');
-    if (!grid) return;
+    const grid = document.getElementById('toybox-grid'); if (!grid) return;
     grid.innerHTML = '';
-    const list = games.filter(function (g) {
-      return activeCat === 'all' || (g.cats && g.cats.indexOf(activeCat) !== -1);
-    });
 
-    list.forEach(function (g) {
-      const unlocked = isGameUnlocked(g);
+    games.filter(function (g) {
+      return activeCat === 'all' || (g.cats && g.cats.indexOf(activeCat) !== -1);
+    }).forEach(function (g) {
+      const meta = POSTER_META[g.id] || { img: '', titleColor: '#ffffff', bar: '#38bdf8', darkBg: true };
+      const un = isUnlocked(g);
       const best = getBest(g.id, null);
+
       const card = document.createElement('div');
-      card.className = 'toy-card';
+      card.className = 'poster-card';
       card.setAttribute('data-game-card', g.id);
 
+      let artLayer = '';
+      if (meta.fallback === 'simon') {
+        artLayer = '<div class="simon-art-wrap"><div class="simon-art-disc"><div class="sa-q1"></div><div class="sa-q2"></div><div class="sa-q3"></div><div class="sa-q4"></div><div class="sa-center"></div></div></div>';
+      } else if (meta.fallback === 'solitaire') {
+        artLayer =
+          '<div class="vec-art-wrap vec-solitaire">' +
+            '<svg viewBox="0 0 240 310" class="vec-art-svg" aria-hidden="true">' +
+              '<defs>' +
+                '<radialGradient id="sfelt" cx="50%" cy="62%" r="72%"><stop offset="0%" stop-color="#16a34a"/><stop offset="65%" stop-color="#0f7a38"/><stop offset="100%" stop-color="#094a24"/></radialGradient>' +
+                '<filter id="csh"><feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#052e16" flood-opacity="0.55"/></filter>' +
+              '</defs>' +
+              '<rect width="240" height="310" fill="url(#sfelt)"/>' +
+              '<circle cx="120" cy="205" r="95" fill="rgba(255,255,255,0.06)"/>' +
+              '<g transform="translate(26,120) rotate(-18 48 70)" filter="url(#csh)">' +
+                '<rect width="96" height="136" rx="14" fill="#fff" stroke="#e2e8f0" stroke-width="2"/>' +
+                '<text x="14" y="30" font-size="24" font-weight="900" fill="#dc2626" font-family="Arial">K</text>' +
+                '<text x="14" y="52" font-size="20" fill="#dc2626">♥</text>' +
+                '<text x="48" y="92" font-size="48" text-anchor="middle" fill="#dc2626">♥</text>' +
+              '</g>' +
+              '<g transform="translate(116,122) rotate(17 48 70)" filter="url(#csh)">' +
+                '<rect width="96" height="136" rx="14" fill="#fff" stroke="#e2e8f0" stroke-width="2"/>' +
+                '<text x="14" y="30" font-size="24" font-weight="900" fill="#1e293b" font-family="Arial">Q</text>' +
+                '<text x="14" y="52" font-size="20" fill="#1e293b">♣</text>' +
+                '<text x="48" y="92" font-size="48" text-anchor="middle" fill="#1e293b">♣</text>' +
+              '</g>' +
+              '<g transform="translate(70,114) rotate(-2 50 74)" filter="url(#csh)">' +
+                '<rect width="100" height="146" rx="15" fill="#fffcf5" stroke="#fbbf24" stroke-width="3"/>' +
+                '<text x="15" y="32" font-size="26" font-weight="900" fill="#0f172a" font-family="Arial">A</text>' +
+                '<text x="15" y="55" font-size="22" fill="#0f172a">♠</text>' +
+                '<text x="50" y="99" font-size="56" text-anchor="middle" fill="#0f172a">♠</text>' +
+                '<text x="85" y="130" font-size="22" text-anchor="end" fill="#dc2626">♦</text>' +
+              '</g>' +
+              '<circle cx="42" cy="112" r="5" fill="#fde047"/><circle cx="198" cy="108" r="4" fill="#fde047"/>' +
+              '<path d="M188 128 l4 10 10 4 -10 4 -4 10 -4-10 -10-4 10-4z" fill="#fef08a"/>' +
+              '<path d="M40 245 l3 8 8 3 -8 3 -3 8 -3-8 -8-3 8-3z" fill="#fef08a"/>' +
+            '</svg>' +
+          '</div>';
+      } else if (meta.fallback === 'sudoku') {
+        artLayer =
+          '<div class="vec-art-wrap vec-sudoku">' +
+            '<svg viewBox="0 0 240 310" class="vec-art-svg" aria-hidden="true">' +
+              '<defs>' +
+                '<linearGradient id="sdkbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient>' +
+                '<filter id="ssh"><feDropShadow dx="0" dy="10" stdDeviation="7" flood-color="#1e3a8a" flood-opacity="0.24"/></filter>' +
+              '</defs>' +
+              '<rect width="240" height="310" fill="url(#sdkbg)"/>' +
+              '<g transform="translate(26,112) rotate(-6 94 94)" filter="url(#ssh)">' +
+                '<rect width="188" height="188" rx="22" fill="#1e40af"/>' +
+                '<rect x="7" y="7" width="174" height="174" rx="16" fill="#eff6ff"/>' +
+                '<rect x="13" y="13" width="50" height="50" rx="11" fill="#3b82f6"/>' +
+                '<rect x="69" y="13" width="50" height="50" rx="11" fill="#ffffff" stroke="#bfdbfe" stroke-width="2"/>' +
+                '<rect x="125" y="13" width="50" height="50" rx="11" fill="#fbbf24"/>' +
+                '<rect x="13" y="69" width="50" height="50" rx="11" fill="#ffffff" stroke="#bfdbfe" stroke-width="2"/>' +
+                '<rect x="69" y="69" width="50" height="50" rx="11" fill="#10b981"/>' +
+                '<rect x="125" y="69" width="50" height="50" rx="11" fill="#ffffff" stroke="#bfdbfe" stroke-width="2"/>' +
+                '<rect x="13" y="125" width="50" height="50" rx="11" fill="#ec4899"/>' +
+                '<rect x="69" y="125" width="50" height="50" rx="11" fill="#ffffff" stroke="#bfdbfe" stroke-width="2"/>' +
+                '<rect x="125" y="125" width="50" height="50" rx="11" fill="#6366f1"/>' +
+                '<text x="38" y="48" font-size="30" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial">9</text>' +
+                '<text x="94" y="48" font-size="30" font-weight="900" text-anchor="middle" fill="#1e3a8a" font-family="Arial">3</text>' +
+                '<text x="150" y="48" font-size="30" font-weight="900" text-anchor="middle" fill="#78350f" font-family="Arial">7</text>' +
+                '<text x="38" y="104" font-size="30" font-weight="900" text-anchor="middle" fill="#1e3a8a" font-family="Arial">4</text>' +
+                '<text x="94" y="104" font-size="30" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial">5</text>' +
+                '<text x="150" y="104" font-size="30" font-weight="900" text-anchor="middle" fill="#1e3a8a" font-family="Arial">2</text>' +
+                '<text x="38" y="160" font-size="30" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial">1</text>' +
+                '<text x="94" y="160" font-size="30" font-weight="900" text-anchor="middle" fill="#1e3a8a" font-family="Arial">8</text>' +
+                '<text x="150" y="160" font-size="30" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial">6</text>' +
+              '</g>' +
+              '<circle cx="206" cy="118" r="7" fill="#fbbf24"/><path d="M24 252 l4 9 9 4 -9 4 -4 9 -4-9 -9-4 9-4z" fill="#3b82f6"/>' +
+            '</svg>' +
+          '</div>';
+      } else if (meta.fallback === 'brick') {
+        artLayer =
+          '<div class="vec-art-wrap vec-brick">' +
+            '<svg viewBox="0 0 240 310" class="vec-art-svg" aria-hidden="true">' +
+              '<defs>' +
+                '<linearGradient id="brkbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#17153b"/><stop offset="65%" stop-color="#2e1065"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>' +
+                '<linearGradient id="btrail" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#22d3ee" stop-opacity="0"/><stop offset="100%" stop-color="#22d3ee" stop-opacity="0.85"/></linearGradient>' +
+              '</defs>' +
+              '<rect width="240" height="310" fill="url(#brkbg)"/>' +
+              '<rect x="18" y="96" width="46" height="20" rx="6" fill="#f43f5e"/><rect x="70" y="96" width="46" height="20" rx="6" fill="#fb923c"/>' +
+              '<rect x="122" y="96" width="46" height="20" rx="6" fill="#facc15"/><rect x="174" y="96" width="46" height="20" rx="6" fill="#4ade80"/>' +
+              '<rect x="18" y="122" width="46" height="20" rx="6" fill="#38bdf8"/><rect x="70" y="122" width="46" height="20" rx="6" fill="#818cf8"/>' +
+              '<rect x="122" y="122" width="46" height="20" rx="6" fill="#e879f9" opacity="0.25"/><rect x="174" y="122" width="46" height="20" rx="6" fill="#f43f5e"/>' +
+              '<rect x="18" y="148" width="46" height="20" rx="6" fill="#facc15"/><rect x="70" y="148" width="46" height="20" rx="6" fill="#4ade80"/>' +
+              '<rect x="174" y="148" width="46" height="20" rx="6" fill="#38bdf8"/>' +
+              '<polygon points="104,256 144,144 155,151 116,259" fill="url(#btrail)"/>' +
+              '<circle cx="148" cy="146" r="17" fill="#22d3ee" opacity="0.32"/><circle cx="148" cy="146" r="11" fill="#ffffff"/>' +
+              '<rect x="132" y="126" width="12" height="12" rx="3" fill="#e879f9" transform="rotate(25 138 132)"/>' +
+              '<rect x="158" y="130" width="9" height="9" rx="2" fill="#facc15" transform="rotate(-18 162 134)"/>' +
+              '<circle cx="166" cy="158" r="4" fill="#fb7185"/>' +
+              '<rect x="64" y="256" width="112" height="18" rx="9" fill="#22d3ee"/>' +
+              '<rect x="70" y="259" width="100" height="6" rx="3" fill="#cffafe" opacity="0.8"/>' +
+              '<circle cx="36" cy="212" r="3" fill="#fff" opacity="0.6"/><circle cx="204" cy="198" r="3.5" fill="#fde047" opacity="0.8"/>' +
+            '</svg>' +
+          '</div>';
+      } else {
+        artLayer = '<img class="poster-img" src="' + meta.img + '" alt="' + g.title + '" decoding="async" />';
+      }
+
+      let stickerHtml = '';
+      if (meta.sticker === 'popular') stickerHtml = '<div class="sticker-ribbon sticker-popular">MOST<br/>POPULAR!</div>';
+      if (meta.sticker === 'new') stickerHtml = '<div class="sticker-ribbon sticker-new">NEW!</div>';
+
+      const bottomChip = !un
+        ? '<div class="poster-lock-chip">🔒 150⚡ / AD</div>'
+        : (best !== null ? '<div class="poster-best-chip">🏆 ' + (g.formatBest ? g.formatBest(best) : best) + '</div>' : '');
+
       card.innerHTML =
-        '<div>' +
-          '<div class="toy-banner" style="background:' + g.gradient + ';">' +
-            '<span class="toy-emoji">' + g.icon + '</span>' +
-            '<span class="toy-tag">' + g.badge + '</span>' +
-            (!unlocked ? '<span class="toy-lock-pill">🔒 150🪙 / AD</span>' : '') +
+        stickerHtml +
+        '<div class="poster-inner" style="background:' + (meta.darkBg ? '#1e1b2e' : '#fff7eb') + ';">' +
+          artLayer +
+          '<div class="poster-top-overlay ' + (meta.darkBg ? 'dark-bg' : 'light-bg') + '">' +
+            '<div class="poster-title" style="color:' + meta.titleColor + ';">' + g.title + '</div>' +
+            '<div class="poster-accent-bar" style="background:' + meta.bar + ';"></div>' +
           '</div>' +
-          '<div class="toy-title" style="margin-top:10px;">' + g.title + '</div>' +
-          '<div class="toy-desc">' + g.desc + '</div>' +
-        '</div>' +
-        '<div class="toy-meta">' +
-          '<span>' + (best !== null ? ('🏆 Best: ' + (g.formatBest ? g.formatBest(best) : best)) : g.meta) + '</span>' +
-          '<span class="toy-play">' + (unlocked ? 'PLAY ▶' : 'UNLOCK 🔓') + '</span>' +
+          bottomChip +
         '</div>';
 
       card.onclick = function () {
         sfx('tap');
-        if (!unlocked) {
-          promptUnlockGame(g);
-          return;
-        }
+        if (!un) { promptUnlock(g); return; }
         launchGame(g.id);
       };
       grid.appendChild(card);
     });
+
+    // Special Share Card & Coming Soon Card (just like the App Store reference!)
+    if (activeCat === 'all') {
+      const shareCard = document.createElement('div');
+      shareCard.className = 'poster-card poster-share';
+      shareCard.innerHTML =
+        '<div class="poster-inner">' +
+          '<div class="share-logo-box"><div class="share-logo-txt">POCKIT GAMES</div><div class="share-logo-bar"></div><div style="font-size:0.62rem;font-weight:900;color:#475569;">NO WIFI GAMES</div></div>' +
+          '<div class="share-copy">' + bi('TELL YOUR<br/>FRIENDS ABOUT<br/>THE FUN!', '分享给同机朋友<br/>一起断网解压！') + '</div>' +
+          '<div class="share-cta-pill">' + bi('SHARE<br/>NOW', '立即<br/>分享') + '</div>' +
+        '</div>';
+      shareCard.onclick = function () {
+        sfx('good');
+        const url = window.location.href;
+        if (navigator.share) {
+          navigator.share({ title: 'Pockit: Offline No Wifi Games', text: '14 fun offline games for flights!', url: url }).catch(function () {});
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(url).then(function () { toast('✅ Link copied! Share with friends!'); }).catch(function () {});
+        }
+      };
+      grid.appendChild(shareCard);
+
+      const soonCard = document.createElement('div');
+      soonCard.className = 'poster-card poster-soon';
+      soonCard.innerHTML = '<div class="poster-inner"><div style="font-size:2.4rem;">👑</div><div>' + bi('MORE<br/>COMING<br/>SOON!', '更多新游戏<br/>即将上线！') + '</div></div>';
+      grid.appendChild(soonCard);
+    }
+  }
+
+  function promptUnlock(g) {
+    const cost = CFG.economy.unlockGameCost, modal = document.getElementById('modal-generic'), bodyEl = document.getElementById('modal-generic-body');
+    document.getElementById('modal-generic-title').textContent = '🔓 Unlock ' + g.title;
+    bodyEl.innerHTML =
+      '<div style="text-align:center;padding:8px 0 14px;"><div style="font-size:3rem;">' + g.icon + '</div><div style="font-weight:900;font-size:1.1rem;">' + g.title + '</div></div>' +
+      '<div style="display:flex;flex-direction:column;gap:9px;">' +
+        '<button class="btn btn-primary" id="ulk-coins" style="padding:12px;">⚡ Unlock (' + cost + ' Coins)</button>' +
+        '<button class="btn btn-reward" id="ulk-ad" style="padding:12px;">🎬 Watch 1 Ad to Unlock FREE</button>' +
+        '<button class="btn" id="ulk-noads" style="padding:11px;">🚫 Unlock ALL + Remove Ads (US$5.99)</button>' +
+      '</div>';
+    modal.classList.add('open');
+    bodyEl.querySelector('#ulk-coins').onclick = function () { if (!spendCoins(cost)) { modal.classList.remove('open'); toast('Need ' + cost + ' ⚡!'); openStoreModal(); return; } state.unlocked[g.id] = true; save(); modal.classList.remove('open'); sfx('win'); renderLobbyGrid(); launchGame(g.id); };
+    bodyEl.querySelector('#ulk-ad').onclick = function () { modal.classList.remove('open'); showRewardedAd('Unlock ' + g.title, function () { state.unlocked[g.id] = true; save(); renderLobbyGrid(); launchGame(g.id); }); };
+    bodyEl.querySelector('#ulk-noads').onclick = function () { modal.classList.remove('open'); openPaywall(); };
   }
 
   function launchGame(id) {
-    const g = games.find(function (x) { return x.id === id; });
-    if (!g) return;
-    if (typeof activeCleanup === 'function') {
-      try { activeCleanup(); } catch (e) {}
-    }
-    activeCleanup = null;
-    activeGame = g;
-    recordGameStart(g.id);
-
+    const g = games.find(function (x) { return x.id === id; }); if (!g) return;
+    if (typeof activeCleanup === 'function') try { activeCleanup(); } catch (e) {}
+    activeCleanup = null; recordGameStart(g.id);
     document.getElementById('lobby-wrap').classList.add('hidden');
-    const st = document.getElementById('stage-wrap');
-    st.classList.add('open');
+    document.getElementById('stage-wrap').classList.add('open');
     document.getElementById('stage-name').innerHTML = '<span>' + g.icon + '</span><span>' + g.title + '</span>';
-
-    const area = document.getElementById('stage-canvas-area');
-    area.innerHTML = '';
-    const clean = g.mount(area, window.PockitOS);
-    if (typeof clean === 'function') activeCleanup = clean;
+    const area = document.getElementById('stage-canvas-area'); area.innerHTML = '';
+    const cl = g.mount(area, window.PockitOS);
+    if (typeof cl === 'function') activeCleanup = cl;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function exitToLobby() {
-    if (typeof activeCleanup === 'function') {
-      try { activeCleanup(); } catch (e) {}
-    }
-    activeCleanup = null;
-    activeGame = null;
-    state.roundsSinceAd++;
-    save();
-
+    if (typeof activeCleanup === 'function') try { activeCleanup(); } catch (e) {}
+    activeCleanup = null; state.roundsSinceAd++; save();
     maybeShowInterstitial('exit_to_lobby', function () {
       document.getElementById('stage-wrap').classList.remove('open');
       document.getElementById('lobby-wrap').classList.remove('hidden');
-      refreshHeader();
-      renderLobbyGrid();
+      refreshHeader(); renderLobbyGrid();
     });
   }
 
-  function refreshHeader() {
-    document.documentElement.setAttribute('data-theme', state.theme);
-    const coinEl = document.getElementById('hdr-coins');
-    if (coinEl) coinEl.textContent = '🪙 ' + state.coins;
-
-    const noAdsBtn = document.getElementById('hdr-noads');
-    const vipBadge = document.getElementById('hdr-vip-badge');
-    if (noAdsBtn) {
-      if (state.vip) {
-        noAdsBtn.textContent = '👑 VIP Active';
-        noAdsBtn.className = 'pill-btn';
-      } else if (state.noAds) {
-        noAdsBtn.textContent = '✨ Upgrade VIP';
-        noAdsBtn.className = 'pill-btn';
-      } else {
-        noAdsBtn.textContent = '🚫 No Ads';
-        noAdsBtn.className = 'pill-btn pill-noads';
+  function runSplash() {
+    const sp = document.getElementById('splash-screen');
+    const bar = document.getElementById('splash-bar-fill');
+    const pct = document.getElementById('splash-bar-pct');
+    if (!sp) return;
+    let v = 0;
+    const iv = setInterval(function () {
+      v = Math.min(100, v + 22);
+      if (bar) bar.style.width = v + '%';
+      if (pct) pct.textContent = v + '%';
+      if (v >= 100) {
+        clearInterval(iv);
+        setTimeout(function () { sp.classList.add('done'); }, 180);
       }
-    }
-    if (vipBadge) {
-      vipBadge.style.display = (state.noAds || state.vip) ? 'inline-block' : 'none';
-      vipBadge.textContent = state.vip ? '👑 VIP' : 'AD-FREE';
-    }
-
-    const wifiEl = document.getElementById('hdr-wifi');
-    if (wifiEl) {
-      wifiEl.textContent = isOfflineNow() ? '✈️ Airplane Offline' : '✓ Offline Ready';
-    }
-
-    const sndEl = document.getElementById('hdr-sound');
-    if (sndEl) sndEl.textContent = state.sound ? '🔊' : '🔇';
-
-    const thmEl = document.getElementById('hdr-theme');
-    if (thmEl) thmEl.textContent = state.theme === 'dark' ? '☀️' : '🌙';
-
-    // Live-Ops Strip updates
-    const stkSub = document.getElementById('ops-streak-sub');
-    const stkCta = document.getElementById('ops-streak-cta');
-    if (stkSub) stkSub.textContent = 'Day ' + state.streak.day + ' Streak';
-    if (stkCta) {
-      stkCta.textContent = state.streak.claimedToday ? 'Claimed ✓' : 'Claim Gift!';
-      stkCta.classList.toggle('claimable', !state.streak.claimedToday);
-    }
-
-    const qClaimable = countClaimableQuests();
-    const qSub = document.getElementById('ops-quest-sub');
-    const qCta = document.getElementById('ops-quest-cta');
-    if (qSub) qSub.textContent = state.quests.playedIds.length + '/3 Games Played';
-    if (qCta) {
-      qCta.textContent = qClaimable > 0 ? ('Claim (' + qClaimable + ')!') : 'View 3';
-      qCta.classList.toggle('claimable', qClaimable > 0);
-    }
-
-    const rk = getRankInfo();
-    const rTitle = document.getElementById('ops-rank-title');
-    const rSub = document.getElementById('ops-rank-sub');
-    const rIcon = document.getElementById('ops-rank-icon');
-    const rCta = document.getElementById('ops-rank-cta');
-    if (rIcon) rIcon.textContent = rk.icon;
-    if (rTitle) rTitle.textContent = rk.title;
-    if (rSub) rSub.textContent = rk.next;
-    if (rCta) rCta.textContent = state.totalWins + ' Wins';
-  }
-
-  function checkUrlCheckoutReturn() {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const sku = params.get('unlocked');
-      if (sku && CFG.monetization.iap.products[sku]) {
-        fulfillProduct(sku);
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
-    } catch (e) {}
+    }, 95);
   }
 
   function boot() {
-    document.getElementById('hdr-coins').onclick = openStoreModal;
-    document.getElementById('hdr-noads').onclick = openStoreModal;
-    document.getElementById('hdr-owner').onclick = openOwnerModal;
-    document.getElementById('hdr-sound').onclick = function () {
-      state.sound = !state.sound;
-      save();
-      if (state.sound) sfx('tap');
-      refreshHeader();
+    runSplash();
+    document.getElementById('btn-open-settings').onclick = function () { sfx('tap'); syncSettingsUI(); document.getElementById('settings-screen').classList.add('open'); };
+    document.getElementById('settings-back-btn').onclick = function () { sfx('tap'); document.getElementById('settings-screen').classList.remove('open'); };
+    document.getElementById('hdr-coins').onclick = function () { sfx('tap'); openStreakModal(); };
+    document.getElementById('hdr-noads').onclick = function () { sfx('tap'); openPaywall(); };
+    document.getElementById('banner-remove-btn').onclick = function () { sfx('tap'); openPaywall(); };
+    document.getElementById('paywall-close-btn').onclick = function () { sfx('tap'); closePaywall(); };
+    document.getElementById('paywall-buy-btn').onclick = function () {
+      const url = state.customConfig.noAdsUrl;
+      if (state.customConfig.mode === 'production' && url) { window.open(url, '_blank'); return; }
+      fulfill('no_ads');
     };
-    document.getElementById('hdr-theme').onclick = function () {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      save();
-      sfx('tap');
-      refreshHeader();
-    };
-
-    document.getElementById('ops-streak-card').onclick = function () { sfx('tap'); openStreakModal(); };
-    document.getElementById('ops-quest-card').onclick = function () { sfx('tap'); openQuestsModal(); };
-    document.getElementById('ops-rank-card').onclick = function () { sfx('tap'); openStoreModal(); };
-
+    document.getElementById('paywall-more-btn').onclick = function () { closePaywall(); openStoreModal(); };
     document.getElementById('btn-exit-stage').onclick = function () { sfx('tap'); exitToLobby(); };
     document.getElementById('btn-stage-shop').onclick = function () { sfx('tap'); openStoreModal(); };
-    document.getElementById('banner-remove-btn').onclick = function () { sfx('tap'); openStoreModal(); };
-    document.getElementById('modal-generic-close').onclick = function () {
-      document.getElementById('modal-generic').classList.remove('open');
-    };
+    document.getElementById('modal-generic-close').onclick = function () { document.getElementById('modal-generic').classList.remove('open'); };
 
-    checkUrlCheckoutReturn();
+    // Settings Controls
+    document.getElementById('st-op-gift').onclick = function () { sfx('tap'); openStreakModal(); };
+    document.getElementById('st-op-quests').onclick = function () { sfx('tap'); openQuestsModal(); };
+    document.getElementById('st-op-owner').onclick = function () { sfx('tap'); openOwnerModal(); };
+    document.getElementById('set-volume').oninput = function (e) { state.volume = Number(e.target.value); save(); };
+    document.getElementById('tog-music').onclick = function () { state.music = !state.music; save(); sfx('tap'); syncSettingsUI(); syncAmbientMusic(); };
+    document.getElementById('tog-dark').onclick = function () { state.theme = state.theme === 'dark' ? 'light' : 'dark'; save(); sfx('tap'); syncSettingsUI(); };
+    document.getElementById('tog-vib').onclick = function () { state.vibration = !state.vibration; save(); sfx('tap'); syncSettingsUI(); };
+    document.getElementById('tog-targeted').onclick = function () { state.targetedAds = !state.targetedAds; save(); sfx('tap'); syncSettingsUI(); toast(state.targetedAds ? 'Personalized Ads ON' : 'Non-personalized Ads only'); };
+    document.getElementById('set-res').oninput = function (e) { state.resolution = Number(e.target.value); save(); };
+    document.getElementById('set-fps').oninput = function (e) { state.maxFps = Number(e.target.value); save(); syncSettingsUI(); };
+    document.getElementById('btn-set-lang').onclick = function () { state.lang = state.lang === 'en' ? 'zh' : 'en'; save(); sfx('tap'); syncSettingsUI(); renderCategories(); renderLobbyGrid(); refreshHeader(); };
+    document.getElementById('btn-restore-iap').onclick = function () {
+      sfx('tap');
+      toast(state.noAds || state.vip ? '✅ Purchases Restored!' : 'No prior purchases found on this device.');
+    };
+    document.getElementById('lnk-terms').onclick = function (e) { e.preventDefault(); toast('Pockit Terms: Offline personal play. No data sold.'); };
+    document.getElementById('lnk-privacy').onclick = function (e) { e.preventDefault(); toast('Privacy Policy: Zero account or tracking required offline.'); };
+
+    try {
+      const pr = new URLSearchParams(window.location.search), sku = pr.get('unlocked');
+      if (sku && CFG.monetization.iap.products[sku]) { fulfill(sku); window.history.replaceState({}, document.title, window.location.pathname); }
+    } catch (e) {}
+
+    syncSettingsUI();
     refreshHeader();
     renderCategories();
     renderLobbyGrid();
@@ -1944,24 +2141,12 @@ window.POCKIT_CONFIG = {
   }
 
   window.PockitOS = {
-    cfg: CFG,
-    state: state,
-    save: save,
-    sfx: sfx,
-    toast: toast,
-    addCoins: addCoins,
-    spendCoins: spendCoins,
-    promptBoost: promptBoost,
-    showRewardedAd: showRewardedAd,
-    maybeShowInterstitial: maybeShowInterstitial,
-    openStoreModal: openStoreModal,
-    openOwnerModal: openOwnerModal,
-    registerGame: registerGame,
-    recordWin: recordWin,
-    recordScore: recordScore,
-    getBest: getBest,
-    setBest: setBest,
-    boot: boot
+    cfg: CFG, state: state, save: save, sfx: sfx, toast: toast,
+    addCoins: addCoins, spendCoins: spendCoins, promptBoost: promptBoost,
+    showRewardedAd: showRewardedAd, maybeShowInterstitial: maybeShowInterstitial,
+    openStoreModal: openStoreModal, openPaywall: openPaywall, openOwnerModal: openOwnerModal,
+    registerGame: registerGame, recordWin: recordWin, recordScore: recordScore,
+    getBest: getBest, setBest: setBest, boot: boot
   };
 })();
 
