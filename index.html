@@ -5,103 +5,185 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Pockit Games" />
-  <meta name="theme-color" content="#6366f1" />
-  <title>Pockit: Offline No Wifi Games — 14 Brain Puzzles & Classics</title>
-  <link rel="manifest" href="./manifest.json" /><link rel="icon" href="./icon.svg" type="image/svg+xml" /><link rel="apple-touch-icon" href="./icon.svg" />
+  <meta name="apple-mobile-web-app-title" content="Pockit" />
+  <meta name="theme-color" content="#fff5e3" />
+  <title>Pockit: Offline No Wifi Games</title>
+  <link rel="manifest" href="./manifest.json" /><link rel="icon" type="image/png" sizes="64x64" href="./favicon-64.png" /><link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png" /><link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body class="has-banner">
   <div id="pockit-toast" class="toast"></div>
 
+  <!-- 1. Quick Native-Style Splash Screen -->
+  <div id="splash-screen" class="splash-screen">
+    <div class="splash-logo-wrap">
+      <div class="splash-main-title">POCKIT GAMES</div>
+      <div class="splash-rainbow"></div>
+      <div class="splash-sub">OFFLINE · NO WIFI GAMES</div>
+    </div>
+    <div class="splash-loader">
+      <div class="splash-loader-txt">Loading 14+ offline games...</div>
+      <div class="splash-bar-bg">
+        <div class="splash-bar-fill" id="splash-bar-fill"></div>
+        <div class="splash-bar-pct" id="splash-bar-pct">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Minimal Top Bar (Matches App Store Reference!) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="menu-btn" id="btn-open-settings" aria-label="Settings">
+        <span class="menu-bar-top"></span>
+        <span class="menu-bar-bot"></span>
+      </button>
+
+      <div class="topbar-right">
+        <button class="energy-pill" id="hdr-coins" title="Coins & Daily Gift">
+          <span class="energy-icon">⚡</span>
+          <span id="hdr-coins-num">200</span>
+        </button>
+        <button class="remove-ads-btn" id="hdr-noads">
+          <span>🔇</span>
+          <span id="hdr-noads-txt">REMOVE ADS</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. Pure Visual 2-Column Poster Lobby -->
   <div class="shell">
-    <!-- Header -->
-    <header class="app-header">
-      <div class="brand-wrap">
-        <div class="app-icon">P</div>
-        <div>
-          <div class="brand-name">
-            <span>Pockit</span>
-            <span class="wifi-badge" id="hdr-wifi">✓ Offline Ready</span>
-            <span class="vip-crown-badge" id="hdr-vip-badge" style="display:none;">AD-FREE</span>
-          </div>
-          <div class="brand-sub">Offline No Wifi Games · Brain Puzzles & Classics</div>
-        </div>
-      </div>
-
-      <div class="header-pills">
-        <button class="pill-btn pill-coins" id="hdr-coins" title="Pocket Coins & Shop">🪙 200</button>
-        <button class="pill-btn pill-noads" id="hdr-noads">🚫 No Ads</button>
-        <button class="pill-btn" id="hdr-theme" title="Toggle Dark/Light">🌙</button>
-        <button class="pill-btn" id="hdr-sound" title="Toggle Sound">🔊</button>
-        <button class="pill-btn" id="hdr-owner" title="Owner Monetization & Ad Console">🛠️</button>
-      </div>
-    </header>
-
-    <!-- JindoBlu Live-Ops Retention Strip -->
-    <section class="liveops-bar">
-      <div class="ops-card" id="ops-streak-card">
-        <div class="ops-left">
-          <span class="ops-emoji">🔥</span>
-          <div>
-            <div class="ops-title">Daily Gift</div>
-            <div class="ops-sub" id="ops-streak-sub">Day 1 Streak</div>
-          </div>
-        </div>
-        <span class="ops-cta claimable" id="ops-streak-cta">Claim Gift!</span>
-      </div>
-
-      <div class="ops-card" id="ops-quest-card">
-        <div class="ops-left">
-          <span class="ops-emoji">🎯</span>
-          <div>
-            <div class="ops-title">Daily Quests</div>
-            <div class="ops-sub" id="ops-quest-sub">0/3 Games Played</div>
-          </div>
-        </div>
-        <span class="ops-cta" id="ops-quest-cta">View 3</span>
-      </div>
-
-      <div class="ops-card" id="ops-rank-card">
-        <div class="ops-left">
-          <span class="ops-emoji" id="ops-rank-icon">⭐</span>
-          <div>
-            <div class="ops-title" id="ops-rank-title">Pocket Rookie</div>
-            <div class="ops-sub" id="ops-rank-sub">3 wins to Bronze</div>
-          </div>
-        </div>
-        <span class="ops-cta" id="ops-rank-cta">0 Wins</span>
-      </div>
-    </section>
-
-    <!-- Toybox Lobby -->
     <main id="lobby-wrap" class="lobby-wrap">
       <nav class="cat-bar" id="cat-bar"></nav>
-      <section class="toybox-grid" id="toybox-grid"></section>
+      <section class="poster-grid" id="toybox-grid"></section>
     </main>
 
-    <!-- Active Mini-Game Stage -->
+    <!-- Active Game Stage -->
     <section id="stage-wrap" class="stage-wrap">
       <div class="stage-top">
-        <button class="btn" id="btn-exit-stage">← All Games</button>
+        <button class="btn" id="btn-exit-stage">← Games</button>
         <div class="stage-name" id="stage-name">Game</div>
-        <button class="btn" id="btn-stage-shop">🛍️ Shop</button>
+        <button class="btn" id="btn-stage-shop">⚡ Shop</button>
       </div>
       <div id="stage-canvas-area" class="stage-canvas-area"></div>
     </section>
   </div>
 
-  <!-- Sticky Bottom Ad Banner (Auto-removed when player buys $5.99 Remove Ads / $9.99 VIP) -->
+  <!-- 4. Sticky Bottom Banner Ad -->
   <aside id="sticky-ad-banner" class="sticky-ad-banner">
     <div class="ad-banner-inner">
       <div id="ad-banner-text" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
         <span class="ad-tag">AD</span><strong>JetStream eSIM:</strong> Travel 140+ Countries Without Roaming Fees
       </div>
-      <button class="btn btn-primary" id="banner-remove-btn" style="padding:4px 10px;font-size:0.72rem;white-space:nowrap;">Remove Ads ✕</button>
+      <button class="btn btn-primary" id="banner-remove-btn" style="padding:4px 9px;font-size:0.7rem;white-space:nowrap;">Remove Ads</button>
     </div>
   </aside>
 
-  <!-- Generic Store / Quests / Streak / Boost / Owner Console Modal -->
+  <!-- 5. App Store Style Full-Screen SETTINGS View -->
+  <section id="settings-screen" class="settings-screen">
+    <div class="settings-header">
+      <button class="settings-back" id="settings-back-btn">‹</button>
+      <div class="settings-title" id="st-heading">SETTINGS</div>
+      <div style="width:32px;"></div>
+    </div>
+
+    <div class="settings-body">
+      <div class="settings-quick-ops">
+        <button class="ops-mini" id="st-op-gift">🔥<br /><span id="st-gift-txt">Daily Gift</span></button>
+        <button class="ops-mini" id="st-op-quests">🎯<br /><span id="st-quest-txt">Quests</span></button>
+        <button class="ops-mini" id="st-op-owner">🛠️<br /><span>Ad Console</span></button>
+      </div>
+
+      <div class="set-slider-group">
+        <label class="set-label" id="lbl-volume">Volume</label>
+        <input type="range" min="0" max="100" value="70" class="chunky-slider" id="set-volume" />
+      </div>
+
+      <div class="set-row">
+        <span class="set-label" id="lbl-music">Music</span>
+        <button class="app-toggle" id="tog-music"><span>✓</span><span>×</span></button>
+      </div>
+
+      <div class="set-row">
+        <span class="set-label" id="lbl-dark">Dark Mode</span>
+        <button class="app-toggle" id="tog-dark"><span>✓</span><span>×</span></button>
+      </div>
+
+      <div class="set-row">
+        <span class="set-label" id="lbl-vib">Vibration</span>
+        <button class="app-toggle on" id="tog-vib"><span>✓</span><span>×</span></button>
+      </div>
+
+      <div class="set-row">
+        <span class="set-label" id="lbl-targeted">Targeted Ads</span>
+        <button class="app-toggle on" id="tog-targeted"><span>✓</span><span>×</span></button>
+      </div>
+
+      <div class="set-perf-grid">
+        <div>
+          <div class="set-slider-group" style="margin-bottom:14px;">
+            <label class="set-label" id="lbl-res">Resolution</label>
+            <input type="range" min="50" max="100" value="100" class="chunky-slider" id="set-res" />
+          </div>
+          <div class="set-slider-group" style="margin-bottom:0;">
+            <label class="set-label" id="lbl-fps">Maximum FPS</label>
+            <input type="range" min="30" max="60" step="15" value="60" class="chunky-slider" id="set-fps" />
+          </div>
+        </div>
+        <div class="fps-preview-box">
+          <div class="fps-num"><span id="fps-display">60</span><br />FPS</div>
+          <div class="fps-ball" id="fps-ball"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:8px;">
+        <div class="set-label" id="lbl-lang" style="margin-bottom:10px;">Language</div>
+        <button class="lang-btn" id="btn-set-lang">🌐 <span id="set-lang-txt">System Language (EN)</span></button>
+      </div>
+
+      <button class="restore-btn" id="btn-restore-iap">RESTORE PURCHASING</button>
+
+      <div class="settings-legal">
+        Our <a href="#terms" id="lnk-terms">Terms</a> and <a href="#privacy" id="lnk-privacy">Privacy Policy</a>.
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Plum/Mauve "PLAY WITHOUT INTERRUPTIONS" Paywall -->
+  <section id="paywall-screen" class="paywall-screen">
+    <button class="paywall-close" id="paywall-close-btn">✕</button>
+    <div class="paywall-title" id="pw-title">PLAY WITHOUT<br />INTERRUPTIONS</div>
+
+    <div class="paywall-benefits">
+      <div class="benefit-card">
+        <div class="benefit-icon" style="background:#ffe4e6;">📢</div>
+        <div>
+          <div class="benefit-text"><span class="benefit-red">REMOVE</span><br />OBLIGATORY ADS</div>
+        </div>
+      </div>
+
+      <div class="benefit-card">
+        <div class="benefit-icon" style="background:#fef3c7;">📱</div>
+        <div>
+          <div class="benefit-text"><span class="benefit-red">REMOVE</span> BOTTOM<br />BANNER ADS</div>
+        </div>
+      </div>
+
+      <div class="benefit-card">
+        <div class="benefit-icon" style="background:#dcfce7;">💡</div>
+        <div>
+          <div class="benefit-text"><span class="benefit-green">KEEP</span> OPTIONAL ADS<br />FOR REWARDS</div>
+          <div class="benefit-sub">e.g. Hint, Undo, Extra Tube, Defuse, etc</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="paywall-price">US$5.99</div>
+    <button class="paywall-buy-btn" id="paywall-buy-btn">BUY</button>
+    <button class="paywall-more-link" id="paywall-more-btn">More Options: $9.99 VIP · Coin Packs · License Code</button>
+  </section>
+
+  <!-- Generic Boost / Shop / Quests / Streak / Owner Console Modal -->
   <div id="modal-generic" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-head">
@@ -112,7 +194,7 @@
     </div>
   </div>
 
-  <!-- Full-Screen Interstitial / Rewarded Video Ad Player Modal -->
+  <!-- Full-Screen Interstitial / Rewarded Ad Player Modal -->
   <div id="modal-ad" class="modal-backdrop">
     <div class="modal-card" id="modal-ad-body"></div>
   </div>
