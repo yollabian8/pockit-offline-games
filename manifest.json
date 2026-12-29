@@ -1,0 +1,18 @@
+{
+  "name": "Pockit: Offline No Wifi Games",
+  "short_name": "Pockit",
+  "description": "14 Fun Offline Mini-Games, Brain Puzzles, Word Games & 2-Player Board Classics. Play Anywhere Without Internet!",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f6fb",
+  "theme_color": "#6366f1",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
