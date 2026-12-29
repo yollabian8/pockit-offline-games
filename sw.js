@@ -1,15 +1,27 @@
-const CACHE = 'pockit-offline-v1';
+const CACHE = 'pockit-offline-v2';
 const FILES = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg',
+  './icon-512.png',
+  './apple-touch-icon.png',
+  './favicon-64.png',
   './styles.css',
   './config.js',
   './engine.js',
   './games-western-hits.js',
   './games-board-words.js',
-  './games-classics.js'
+  './games-classics.js',
+  './assets/watersort.jpg',
+  './assets/link2248.jpg',
+  './assets/wordle.jpg',
+  './assets/connect4.jpg',
+  './assets/checkers.jpg',
+  './assets/blockblast.jpg',
+  './assets/dotsboxes.jpg',
+  './assets/hangman.jpg',
+  './assets/mines.jpg',
+  './assets/g2048.jpg'
 ];
 
 self.addEventListener('install', function (e) {
@@ -28,7 +40,13 @@ self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
   e.respondWith(
     caches.match(e.request).then(function (hit) {
-      return hit || fetch(e.request).catch(function () { return caches.match('./index.html'); });
+      return hit || fetch(e.request).then(function (res) {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const clone = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(e.request, clone); }).catch(function () {});
+        }
+        return res;
+      }).catch(function () { return caches.match('./index.html'); });
     })
   );
 });
