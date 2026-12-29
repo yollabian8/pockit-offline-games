@@ -1,9 +1,9 @@
 // ============================================================================
-// POCKIT CORE ENGINE: Live-Ops Retention, 3-Format Ad Mediation & IAP Store
+// POCKIT CORE ENGINE v2: App-Store Visual Toybox, Full Settings & Plum Paywall
 // ============================================================================
 (function () {
   const CFG = window.POCKIT_CONFIG;
-  const SAVE_KEY = 'pockit_western_save_v1';
+  const SAVE_KEY = 'pockit_western_save_v2';
 
   function todayStr() {
     const d = new Date();
@@ -12,8 +12,14 @@
 
   function defaultSave() {
     return {
-      theme: 'light', // JindoBlu defaults to clean bright pastel card UI, with 1-tap Dark toggle!
-      sound: true,
+      lang: 'en',            // 'en' | 'zh'
+      theme: 'light',        // Cream App Store default, Dark Mode toggle inside Settings
+      volume: 70,            // 0..100 slider
+      music: false,          // Gentle ambient cabin chord loop toggle
+      vibration: true,       // Haptic feedback toggle
+      targetedAds: true,     // Ad privacy toggle
+      resolution: 100,       // 50..100 slider
+      maxFps: 60,            // 30 | 45 | 60 slider
       simulateOffline: false,
       coins: CFG.economy.startingCoins,
       noAds: false,
@@ -23,25 +29,9 @@
       totalWins: 0,
       roundsSinceAd: 0,
       lastInterstitialTs: 0,
-      streak: {
-        day: 1,
-        lastClaimDate: '',
-        claimedToday: false
-      },
-      quests: {
-        date: todayStr(),
-        playedIds: [],
-        winsToday: 0,
-        highScoreHit: false,
-        claimed: {}
-      },
-      analytics: {
-        bannerImps: 0,
-        interstitialImps: 0,
-        rewardedImps: 0,
-        iapOrders: 0,
-        iapRevenue: 0
-      },
+      streak: { day: 1, lastClaimDate: '', claimedToday: false },
+      quests: { date: todayStr(), playedIds: [], winsToday: 0, highScoreHit: false, claimed: {} },
+      analytics: { bannerImps: 0, interstitialImps: 0, rewardedImps: 0, iapOrders: 0, iapRevenue: 0 },
       customConfig: {
         mode: CFG.monetization.mode,
         googleAdClient: CFG.monetization.ads.googleAdClient,
@@ -54,10 +44,10 @@
   function loadSave() {
     const base = defaultSave();
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
+      const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('pockit_western_save_v1');
       if (!raw) return base;
       const p = JSON.parse(raw);
-      const merged = Object.assign({}, base, p, {
+      const m = Object.assign({}, base, p, {
         unlocked: Object.assign({}, base.unlocked, p.unlocked || {}),
         best: Object.assign({}, base.best, p.best || {}),
         streak: Object.assign({}, base.streak, p.streak || {}),
@@ -65,170 +55,139 @@
         analytics: Object.assign({}, base.analytics, p.analytics || {}),
         customConfig: Object.assign({}, base.customConfig, p.customConfig || {})
       });
-      // Daily rollover check
       const td = todayStr();
-      if (merged.quests.date !== td) {
-        merged.quests = { date: td, playedIds: [], winsToday: 0, highScoreHit: false, claimed: {} };
-      }
-      if (merged.streak.lastClaimDate !== td) {
-        merged.streak.claimedToday = false;
-      }
-      return merged;
+      if (m.quests.date !== td) m.quests = { date: td, playedIds: [], winsToday: 0, highScoreHit: false, claimed: {} };
+      if (m.streak.lastClaimDate !== td) m.streak.claimedToday = false;
+      return m;
     } catch (e) {
       return base;
     }
   }
 
   const state = loadSave();
+  function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
+  function isOfflineNow() { return state.simulateOffline || (typeof navigator !== 'undefined' && navigator.onLine === false); }
+  function bi(en, zh) { return state.lang === 'zh' ? zh : en; }
 
-  function save() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
-  }
+  // Game Poster Artwork & Sticker Mapping (pure high-impact App Store cards!)
+  const POSTER_META = {
+    watersort:  { img: './assets/watersort.jpg',   titleColor: '#38bdf8', bar: '#38bdf8', darkBg: true,  sticker: 'popular' },
+    link2248:   { img: './assets/link2248.jpg',    titleColor: '#db2777', bar: '#ec4899', darkBg: false, sticker: 'new' },
+    wordle:     { img: './assets/wordle.jpg',      titleColor: '#059669', bar: '#10b981', darkBg: false },
+    connect4:   { img: './assets/connect4.jpg',    titleColor: '#ffffff', bar: '#fde047', darkBg: true },
+    checkers:   { img: './assets/checkers.jpg',    titleColor: '#b91c1c', bar: '#dc2626', darkBg: false },
+    solitaire:  { fallback: 'solitaire',             titleColor: '#fde68a', bar: '#34d399', darkBg: true },
+    blockblast: { img: './assets/blockblast.jpg',  titleColor: '#c084fc', bar: '#a855f7', darkBg: true },
+    dotsboxes:  { img: './assets/dotsboxes.jpg',   titleColor: '#2563eb', bar: '#3b82f6', darkBg: false },
+    hangman:    { img: './assets/hangman.jpg',     titleColor: '#e11d48', bar: '#fb7185', darkBg: false },
+    simon:      { fallback: 'simon',                 titleColor: '#facc15', bar: '#f59e0b', darkBg: true },
+    sudoku:     { fallback: 'sudoku',                titleColor: '#1d4ed8', bar: '#3b82f6', darkBg: false },
+    mines:      { img: './assets/mines.jpg',       titleColor: '#f87171', bar: '#ef4444', darkBg: true },
+    g2048:      { img: './assets/g2048.jpg',       titleColor: '#fbbf24', bar: '#f59e0b', darkBg: true },
+    brick:      { fallback: 'brick',                 titleColor: '#22d3ee', bar: '#06b6d4', darkBg: true }
+  };
 
-  function isOfflineNow() {
-    return state.simulateOffline || (typeof navigator !== 'undefined' && navigator.onLine === false);
-  }
-
-  // Synthesized crisp mobile game UI audio (100% zero external asset files)
+  // Synthesized Audio + Gentle Ambient Flight Music Pad
   let ac = null;
-  function sfx(kind) {
-    if (!state.sound) return;
-    try {
+  let musicIv = null;
+  function ensureAC() {
+    if (!ac) {
       const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      if (!ac) ac = new AC();
-      if (ac.state === 'suspended') ac.resume();
-      const o = ac.createOscillator();
-      const g = ac.createGain();
-      o.connect(g); g.connect(ac.destination);
-      const t = ac.currentTime;
+      if (AC) ac = new AC();
+    }
+    if (ac && ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+
+  function sfx(kind) {
+    if (state.vibration && navigator.vibrate) {
+      try {
+        if (kind === 'tap') navigator.vibrate(10);
+        else if (kind === 'good' || kind === 'coin') navigator.vibrate(18);
+        else if (kind === 'win') navigator.vibrate([22, 30, 30]);
+        else if (kind === 'fail') navigator.vibrate([40, 25, 40]);
+      } catch (e) {}
+    }
+    const vol = (state.volume !== undefined ? state.volume : 70) / 100;
+    if (vol <= 0.01) return;
+    try {
+      const ctx = ensureAC();
+      if (!ctx) return;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.connect(g); g.connect(ctx.destination);
+      const t = ctx.currentTime;
       if (kind === 'tap') {
         o.type = 'sine'; o.frequency.setValueAtTime(560, t);
-        g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+        g.gain.setValueAtTime(0.06 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
         o.start(t); o.stop(t + 0.05);
       } else if (kind === 'coin' || kind === 'good') {
         o.type = 'triangle';
         o.frequency.setValueAtTime(660, t); o.frequency.setValueAtTime(990, t + 0.06);
-        g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        g.gain.setValueAtTime(0.09 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
         o.start(t); o.stop(t + 0.18);
       } else if (kind === 'win') {
         o.type = 'triangle';
         [523, 659, 784, 1046].forEach(function (f, i) { o.frequency.setValueAtTime(f, t + i * 0.08); });
-        g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        g.gain.setValueAtTime(0.1 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
         o.start(t); o.stop(t + 0.42);
       } else if (kind === 'fail') {
         o.type = 'sawtooth';
         o.frequency.setValueAtTime(210, t); o.frequency.linearRampToValueAtTime(125, t + 0.2);
-        g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        g.gain.setValueAtTime(0.055 * vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
         o.start(t); o.stop(t + 0.22);
       }
     } catch (e) {}
   }
 
+  function syncAmbientMusic() {
+    clearInterval(musicIv);
+    musicIv = null;
+    if (!state.music) return;
+    const notes = [261.6, 329.6, 392.0, 493.9, 392.0, 329.6];
+    let idx = 0;
+    musicIv = setInterval(function () {
+      const vol = (state.volume !== undefined ? state.volume : 70) / 100;
+      if (!state.music || vol <= 0.01) return;
+      try {
+        const ctx = ensureAC(); if (!ctx) return;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(notes[idx % notes.length], ctx.currentTime);
+        idx++;
+        g.gain.setValueAtTime(0.001, ctx.currentTime);
+        g.gain.linearRampToValueAtTime(0.025 * vol, ctx.currentTime + 0.6);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 2.4);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(); o.stop(ctx.currentTime + 2.5);
+      } catch (e) {}
+    }, 2600);
+  }
+
   function toast(msg) {
-    const el = document.getElementById('pockit-toast');
-    if (!el) return;
-    el.textContent = msg;
-    el.classList.add('show');
-    clearTimeout(el._t);
-    el._t = setTimeout(function () { el.classList.remove('show'); }, 2400);
+    const el = document.getElementById('pockit-toast'); if (!el) return;
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(el._t); el._t = setTimeout(function () { el.classList.remove('show'); }, 2400);
   }
 
   function addCoins(n, reason) {
-    state.coins = Math.max(0, state.coins + n);
-    save();
-    refreshHeader();
-    if (n > 0) {
-      sfx('coin');
-      toast('+' + n + ' 🪙 ' + (reason || 'Coins Earned!'));
-    }
+    state.coins = Math.max(0, state.coins + n); save(); refreshHeader();
+    if (n > 0) { sfx('coin'); toast('+' + n + ' ⚡ ' + (reason || 'Coins Earned!')); }
   }
-
   function spendCoins(n) {
     if (state.coins < n) return false;
-    state.coins -= n;
-    save();
-    refreshHeader();
-    return true;
+    state.coins -= n; save(); refreshHeader(); return true;
   }
 
-  // Player Rank Progression (Rookie -> Grandmaster)
-  function getRankInfo() {
-    const w = state.totalWins;
-    if (w >= 30) return { title: 'Grandmaster', icon: '👑', next: 'Max Rank' };
-    if (w >= 15) return { title: 'Gold Pro', icon: '🥇', next: (30 - w) + ' wins to Grandmaster' };
-    if (w >= 7)  return { title: 'Silver Ace', icon: '🥈', next: (15 - w) + ' wins to Gold' };
-    if (w >= 3)  return { title: 'Bronze Solver', icon: '🥉', next: (7 - w) + ' wins to Silver' };
-    return { title: 'Pocket Rookie', icon: '⭐', next: (3 - w) + ' wins to Bronze' };
-  }
-
-  // ==========================================================================
-  // DAILY QUESTS & RECORDING GAME EVENTS
-  // ==========================================================================
   const QUEST_DEFS = [
-    {
-      id: 'q_variety',
-      title: 'Toybox Explorer',
-      desc: 'Play 3 different mini-games today',
-      reward: 75,
-      progress: function () { return [Math.min(3, state.quests.playedIds.length), 3]; }
-    },
-    {
-      id: 'q_wins',
-      title: 'Puzzle Champion',
-      desc: 'Win or complete 2 game rounds today',
-      reward: 90,
-      progress: function () { return [Math.min(2, state.quests.winsToday), 2]; }
-    },
-    {
-      id: 'q_score',
-      title: 'Brain Streak',
-      desc: 'Score 100+ pts or beat a puzzle today',
-      reward: 110,
-      progress: function () { return [state.quests.highScoreHit ? 1 : 0, 1]; }
-    }
+    { id: 'q_variety', title: 'Toybox Explorer', desc: 'Play 3 different mini-games today', reward: 75, progress: function () { return [Math.min(3, state.quests.playedIds.length), 3]; } },
+    { id: 'q_wins', title: 'Puzzle Champion', desc: 'Win or complete 2 game rounds today', reward: 90, progress: function () { return [Math.min(2, state.quests.winsToday), 2]; } },
+    { id: 'q_score', title: 'Brain Streak', desc: 'Score 100+ pts or beat a puzzle today', reward: 110, progress: function () { return [state.quests.highScoreHit ? 1 : 0, 1]; } }
   ];
 
-  function countClaimableQuests() {
-    let c = 0;
-    QUEST_DEFS.forEach(function (q) {
-      const p = q.progress();
-      if (p[0] >= p[1] && !state.quests.claimed[q.id]) c++;
-    });
-    return c;
+  function recordGameStart(gid) {
+    if (state.quests.playedIds.indexOf(gid) === -1) { state.quests.playedIds.push(gid); save(); }
   }
-
-  function recordGameStart(gameId) {
-    if (state.quests.playedIds.indexOf(gameId) === -1) {
-      state.quests.playedIds.push(gameId);
-      save();
-      refreshHeader();
-    }
-  }
-
-  function recordWin(gameId, coinReward, bestValue, bestMode) {
-    state.totalWins++;
-    state.quests.winsToday++;
-    state.quests.highScoreHit = true;
-    state.roundsSinceAd++;
-    if (bestValue !== undefined && bestValue !== null) {
-      setBest(gameId, bestValue, bestMode || 'max');
-    }
-    if (coinReward && coinReward > 0) {
-      addCoins(coinReward, 'Victory Bonus!');
-    } else {
-      save();
-      refreshHeader();
-    }
-  }
-
-  function recordScore(gameId, scoreVal, bestMode) {
-    if (scoreVal >= 100) state.quests.highScoreHit = true;
-    setBest(gameId, scoreVal, bestMode || 'max');
-    save();
-    refreshHeader();
-  }
-
   function setBest(id, val, mode) {
     const cur = state.best[id];
     if (cur === undefined || cur === null) state.best[id] = val;
@@ -236,844 +195,549 @@
     else if (mode !== 'min' && val > cur) state.best[id] = val;
     save();
   }
-
-  function getBest(id, fallback) {
-    return state.best[id] !== undefined ? state.best[id] : (fallback !== undefined ? fallback : null);
+  function getBest(id, fb) { return state.best[id] !== undefined ? state.best[id] : (fb !== undefined ? fb : null); }
+  function recordWin(gid, coinReward, bv, bm) {
+    state.totalWins++; state.quests.winsToday++; state.quests.highScoreHit = true; state.roundsSinceAd++;
+    if (bv !== undefined && bv !== null) setBest(gid, bv, bm || 'max');
+    if (coinReward > 0) addCoins(coinReward, 'Victory!'); else save();
   }
+  function recordScore(gid, sv, bm) { if (sv >= 100) state.quests.highScoreHit = true; setBest(gid, sv, bm || 'max'); save(); }
 
   // ==========================================================================
-  // 3-FORMAT AD MEDIATION ENGINE (Banner + Interstitial + Rewarded Video)
+  // AD MEDIATION + PAYWALL + STORE
   // ==========================================================================
   const SAMPLE_ADS = [
-    { brand: 'JetStream eSIM', headline: 'Travel 140+ Countries Without Roaming Fees — From $3.99', cta: 'Learn More' },
-    { brand: 'CloudRest Mask', headline: '100% Blackout Silk Sleep Mask — Boost Your Sleep Score Tonight', cta: 'Shop Now' },
-    { brand: 'BrainSpark Pro', headline: 'Can You Beat IQ Level 140? Free Daily Logic Test', cta: 'Try Free' }
+    { brand: 'JetStream eSIM', headline: 'Travel 140+ Countries Without Roaming Fees — From $3.99' },
+    { brand: 'CloudRest Mask', headline: '100% Blackout Silk Sleep Mask — Boost Your Sleep Score Tonight' },
+    { brand: 'BrainSpark Pro', headline: 'Can You Beat IQ Level 140? Free Daily Logic Test' }
   ];
   let bannerIdx = 0;
 
   function updateBannerVisibility() {
-    const bar = document.getElementById('sticky-ad-banner');
-    if (!bar) return;
+    const bar = document.getElementById('sticky-ad-banner'); if (!bar) return;
     if (state.noAds || state.vip || !CFG.monetization.ads.enabled) {
-      bar.classList.add('hidden');
-      document.body.classList.remove('has-banner');
-      return;
+      bar.classList.add('hidden'); document.body.classList.remove('has-banner'); return;
     }
-    bar.classList.remove('hidden');
-    document.body.classList.add('has-banner');
-    rotateBannerCreative();
+    bar.classList.remove('hidden'); document.body.classList.add('has-banner'); rotateBannerCreative();
   }
 
   function rotateBannerCreative() {
     if (state.noAds || state.vip) return;
-    const slot = document.getElementById('ad-banner-text');
-    if (!slot) return;
-    state.analytics.bannerImps++;
-    save();
-    if (isOfflineNow()) {
-      slot.innerHTML = '<span class="ad-tag">OFFLINE</span><strong>Hate interruptions?</strong> Go 100% Ad-Free Forever + Unlock All Games!';
-    } else {
-      const ad = SAMPLE_ADS[bannerIdx % SAMPLE_ADS.length];
-      bannerIdx++;
+    const slot = document.getElementById('ad-banner-text'); if (!slot) return;
+    state.analytics.bannerImps++; save();
+    if (isOfflineNow()) slot.innerHTML = '<span class="ad-tag">OFFLINE</span><strong>Hate ads?</strong> Remove forever ($5.99)!';
+    else {
+      const ad = SAMPLE_ADS[bannerIdx % SAMPLE_ADS.length]; bannerIdx++;
       slot.innerHTML = '<span class="ad-tag">AD</span><strong>' + ad.brand + ':</strong> ' + ad.headline;
     }
   }
 
-  // Natural transition Interstitial (JindoBlu frequency cap: every N rounds + 75s cooldown)
+  function openPaywall() {
+    document.getElementById('paywall-screen').classList.add('open');
+  }
+  function closePaywall() {
+    document.getElementById('paywall-screen').classList.remove('open');
+  }
+
+  function showAdModal(opts) {
+    const modal = document.getElementById('modal-ad'), body = document.getElementById('modal-ad-body');
+    if (!modal || !body) { if (opts.onComplete) opts.onComplete(true); return; }
+    let left = opts.seconds;
+    const isRw = opts.kind === 'rewarded';
+    const ad = SAMPLE_ADS[Math.floor(Math.random() * SAMPLE_ADS.length)];
+    function draw() {
+      body.innerHTML =
+        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
+          '<span class="ad-tag" style="font-size:0.7rem;padding:4px 8px;">' + (opts.offline ? 'OFFLINE PROMO' : (isRw ? 'REWARDED VIDEO' : 'SPONSORED AD')) + '</span>' +
+          (left > 0 ? '<span style="font-weight:900;font-size:0.85rem;color:var(--text-muted);">' + (isRw ? 'Reward in ' : 'Skip in ') + left + 's</span>' : '<button class="btn btn-primary" id="ad-close-btn">' + (isRw ? '🎁 Claim ✕' : 'Skip ✕') + '</button>') +
+        '</div>' +
+        '<div style="border-radius:18px;padding:24px 16px;text-align:center;color:#fff;background:linear-gradient(135deg,#8c5591,#ec4899);margin-bottom:12px;">' +
+          '<div style="font-size:2.4rem;margin-bottom:6px;">' + (opts.offline ? '👑' : '🚀') + '</div>' +
+          '<div style="font-weight:900;font-size:1.14rem;margin-bottom:6px;">' + (opts.offline ? 'Playing in Airplane Mode?' : ad.brand) + '</div>' +
+          '<div style="font-size:0.86rem;opacity:0.94;">' + (opts.offline ? 'Upgrade for 100% zero interruptions & all 14 games unlocked!' : ad.headline) + '</div>' +
+        '</div>' +
+        '<button class="btn" id="ad-upsell-noads" style="width:100%;">🚫 Play Without Interruptions (US$5.99)</button>';
+      const cb = body.querySelector('#ad-close-btn');
+      if (cb) cb.onclick = function () { clearInterval(iv); modal.classList.remove('open'); if (opts.onComplete) opts.onComplete(true); };
+      body.querySelector('#ad-upsell-noads').onclick = function () { clearInterval(iv); modal.classList.remove('open'); openPaywall(); };
+    }
+    modal.classList.add('open'); draw();
+    const iv = setInterval(function () { left--; if (left <= 0) { left = 0; clearInterval(iv); } draw(); }, 1000);
+  }
+
   function maybeShowInterstitial(placement, onDone, forceTest) {
     const finish = typeof onDone === 'function' ? onDone : function () {};
     if (!forceTest) {
       if (state.noAds || state.vip || !CFG.monetization.ads.enabled) { finish(); return; }
-      const now = Date.now();
-      const elapsedSec = (now - (state.lastInterstitialTs || 0)) / 1000;
-      if (state.roundsSinceAd < CFG.monetization.ads.interstitialEveryNRounds || elapsedSec < CFG.monetization.ads.interstitialCooldownSec) {
-        finish();
-        return;
-      }
+      const elapsed = (Date.now() - (state.lastInterstitialTs || 0)) / 1000;
+      if (state.roundsSinceAd < CFG.monetization.ads.interstitialEveryNRounds || elapsed < CFG.monetization.ads.interstitialCooldownSec) { finish(); return; }
     }
-
-    state.roundsSinceAd = 0;
-    state.lastInterstitialTs = Date.now();
-    state.analytics.interstitialImps++;
-    save();
-
-    // Production Google H5 Games Ad Placement API hook if configured & online
+    state.roundsSinceAd = 0; state.lastInterstitialTs = Date.now(); state.analytics.interstitialImps++; save();
     if (!isOfflineNow() && state.customConfig.mode === 'production' && typeof window.adBreak === 'function') {
-      window.adBreak({
-        type: 'next',
-        name: placement || 'game_transition',
-        adBreakDone: function () { finish(); }
-      });
-      return;
+      window.adBreak({ type: 'next', name: placement || 'game_transition', adBreakDone: finish }); return;
     }
-
-    // Visual Interactive Interstitial (Online Sponsor or Offline Cached VIP House Card)
-    showAdModal({
-      kind: 'interstitial',
-      offline: isOfflineNow(),
-      seconds: 3,
-      onComplete: finish
-    });
+    showAdModal({ kind: 'interstitial', offline: isOfflineNow(), seconds: 3, onComplete: finish });
   }
 
-  // Opt-In Rewarded Video Ad
-  function showRewardedAd(rewardLabel, onRewarded) {
-    if (state.vip) {
-      toast('👑 VIP Instant Free Boost!');
-      if (onRewarded) onRewarded();
-      return;
-    }
-
-    if (isOfflineNow()) {
-      toast('✈️ Offline Mode: No video network! Use Coins 🪙 or unlock VIP.');
-      openStoreModal();
-      return;
-    }
-
-    // Production Google H5 adBreak rewarded hook
+  function showRewardedAd(label, onRw) {
+    if (state.vip) { toast('👑 VIP Free Boost!'); if (onRw) onRw(); return; }
+    if (isOfflineNow()) { toast('✈️ Offline: Use Coins ⚡ or upgrade!'); openPaywall(); return; }
     if (state.customConfig.mode === 'production' && typeof window.adBreak === 'function') {
-      window.adBreak({
-        type: 'reward',
-        name: rewardLabel || 'powerup',
-        beforeReward: function (showAdFn) { showAdFn(); },
-        adViewed: function () {
-          state.analytics.rewardedImps++;
-          save();
-          if (onRewarded) onRewarded();
-        },
-        adDismissed: function () {
-          toast('Video skipped — watch until the end to claim reward.');
-        }
-      });
+      window.adBreak({ type: 'reward', name: label || 'powerup', beforeReward: function (fn) { fn(); }, adViewed: function () { state.analytics.rewardedImps++; save(); if (onRw) onRw(); }, adDismissed: function () {} });
       return;
     }
-
-    showAdModal({
-      kind: 'rewarded',
-      rewardLabel: rewardLabel,
-      offline: false,
-      seconds: CFG.monetization.ads.rewardedDurationSec || 5,
-      onComplete: function (completed) {
-        if (completed) {
-          state.analytics.rewardedImps++;
-          save();
-          sfx('win');
-          if (onRewarded) onRewarded();
-        }
-      }
-    });
+    showAdModal({ kind: 'rewarded', rewardLabel: label, offline: false, seconds: CFG.monetization.ads.rewardedDurationSec || 5, onComplete: function (ok) { if (ok) { state.analytics.rewardedImps++; save(); sfx('win'); if (onRw) onRw(); } } });
   }
 
-  function showAdModal(opts) {
-    const modal = document.getElementById('modal-ad');
-    const body = document.getElementById('modal-ad-body');
-    if (!modal || !body) { if (opts.onComplete) opts.onComplete(true); return; }
-
-    let left = opts.seconds;
-    const isRewarded = opts.kind === 'rewarded';
-    const ad = SAMPLE_ADS[Math.floor(Math.random() * SAMPLE_ADS.length)];
-
-    function renderFrame() {
-      body.innerHTML =
-        '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">' +
-          '<span class="ad-tag" style="font-size:0.7rem;padding:4px 8px;">' +
-            (opts.offline ? 'OFFLINE PROMO' : (isRewarded ? 'REWARDED VIDEO AD' : 'SPONSORED INTERSTITIAL')) +
-          '</span>' +
-          (left > 0
-            ? '<span style="font-weight:900;font-size:0.85rem;color:var(--text-muted);">' + (isRewarded ? 'Reward in ' : 'Skip in ') + left + 's</span>'
-            : '<button class="btn btn-primary" id="ad-close-btn">' + (isRewarded ? '🎁 Claim Reward ✕' : 'Skip Ad ✕') + '</button>') +
-        '</div>' +
-        '<div style="border-radius:18px;padding:26px 18px;text-align:center;color:#fff;background:linear-gradient(135deg,#4f46e5,#ec4899);margin-bottom:14px;">' +
-          '<div style="font-size:2.6rem;margin-bottom:8px;">' + (opts.offline ? '👑' : '🚀') + '</div>' +
-          '<div style="font-weight:900;font-size:1.18rem;margin-bottom:6px;">' +
-            (opts.offline ? 'Playing in Airplane Mode?' : ad.brand) +
-          '</div>' +
-          '<div style="font-size:0.88rem;opacity:0.93;line-height:1.45;margin-bottom:14px;">' +
-            (opts.offline
-              ? 'Upgrade to VIP All-Access for 100% zero interruptions, all 14 games unlocked & unlimited hints offline!'
-              : ad.headline) +
-          '</div>' +
-          (isRewarded
-            ? '<div style="font-size:0.8rem;font-weight:800;background:rgba(0,0,0,0.25);display:inline-block;padding:5px 12px;border-radius:999px;">Reward: ' + (opts.rewardLabel || 'Free Boost') + '</div>'
-            : '') +
-        '</div>' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">' +
-          '<button class="btn" id="ad-upsell-noads" style="flex:1;">🚫 Remove All Ads Forever ($5.99)</button>' +
-          (isRewarded && left > 0 ? '<button class="btn" id="ad-cancel-rw">Cancel</button>' : '') +
-        '</div>';
-
-      const closeBtn = body.querySelector('#ad-close-btn');
-      if (closeBtn) {
-        closeBtn.onclick = function () {
-          clearInterval(iv);
-          modal.classList.remove('open');
-          if (opts.onComplete) opts.onComplete(true);
-        };
-      }
-      const cancelBtn = body.querySelector('#ad-cancel-rw');
-      if (cancelBtn) {
-        cancelBtn.onclick = function () {
-          clearInterval(iv);
-          modal.classList.remove('open');
-          toast('Reward cancelled.');
-          if (opts.onComplete) opts.onComplete(false);
-        };
-      }
-      const upsell = body.querySelector('#ad-upsell-noads');
-      if (upsell) {
-        upsell.onclick = function () {
-          clearInterval(iv);
-          modal.classList.remove('open');
-          openStoreModal();
-        };
-      }
-    }
-
-    modal.classList.add('open');
-    renderFrame();
-    const iv = setInterval(function () {
-      left--;
-      if (left <= 0) {
-        left = 0;
-        clearInterval(iv);
-      }
-      renderFrame();
-    }, 1000);
-  }
-
-  // Unified Power-Up Choice Dialog (VIP = instant free; otherwise Coins OR Watch Ad!)
-  function promptBoost(boostTitle, coinCost, onGranted) {
-    if (state.vip) {
-      sfx('good');
-      toast('👑 VIP Free Boost: ' + boostTitle);
-      onGranted();
-      return;
-    }
-
-    const modal = document.getElementById('modal-generic');
-    const titleEl = document.getElementById('modal-generic-title');
-    const bodyEl = document.getElementById('modal-generic-body');
-    titleEl.textContent = '⚡ ' + boostTitle;
-
-    const canAfford = state.coins >= coinCost;
-    const offline = isOfflineNow();
-
+  function promptBoost(title, cost, onOk) {
+    if (state.vip) { sfx('good'); toast('👑 VIP Free Boost!'); onOk(); return; }
+    const modal = document.getElementById('modal-generic'), bodyEl = document.getElementById('modal-generic-body');
+    document.getElementById('modal-generic-title').textContent = '⚡ ' + title;
+    const can = state.coins >= cost;
     bodyEl.innerHTML =
-      '<p style="margin-top:0;color:var(--text-muted);font-size:0.88rem;">Choose how to activate <strong>' + boostTitle + '</strong> (You have <strong>' + state.coins + ' 🪙</strong>):</p>' +
-      '<div style="display:flex;flex-direction:column;gap:10px;margin:14px 0;">' +
-        '<button class="btn btn-primary" id="bst-coin" style="padding:13px;justify-content:space-between;">' +
-          '<span>🪙 Spend ' + coinCost + ' Coins (Works Offline)</span>' +
-          '<span>' + (canAfford ? 'Use Now →' : 'Need More 🪙') + '</span>' +
-        '</button>' +
-        '<button class="btn btn-reward" id="bst-ad" style="padding:13px;justify-content:space-between;">' +
-          '<span>🎬 Watch Short Video</span>' +
-          '<span>' + (offline ? 'Offline' : 'FREE →') + '</span>' +
-        '</button>' +
-        '<button class="btn" id="bst-vip" style="padding:11px;justify-content:space-between;">' +
-          '<span>👑 Get Unlimited Free Boosts (VIP Pass)</span>' +
-          '<span>$9.99</span>' +
-        '</button>' +
+      '<div style="display:flex;flex-direction:column;gap:10px;">' +
+        '<button class="btn btn-primary" id="bst-coin" style="padding:13px;justify-content:space-between;"><span>⚡ Spend ' + cost + ' Coins</span><span>' + (can ? 'Use →' : 'Need More') + '</span></button>' +
+        '<button class="btn btn-reward" id="bst-ad" style="padding:13px;justify-content:space-between;"><span>🎬 Watch Optional Ad</span><span>' + (isOfflineNow() ? 'Offline' : 'FREE →') + '</span></button>' +
+        '<button class="btn" id="bst-vip" style="padding:11px;justify-content:space-between;"><span>👑 VIP Unlimited Boosts</span><span>$9.99</span></button>' +
       '</div>';
-
     modal.classList.add('open');
-
-    bodyEl.querySelector('#bst-coin').onclick = function () {
-      if (!spendCoins(coinCost)) {
-        modal.classList.remove('open');
-        toast('Not enough coins! Watch a video or grab a Coin Pack.');
-        openStoreModal();
-        return;
-      }
-      modal.classList.remove('open');
-      sfx('good');
-      onGranted();
-    };
-
-    bodyEl.querySelector('#bst-ad').onclick = function () {
-      modal.classList.remove('open');
-      showRewardedAd(boostTitle, onGranted);
-    };
-
-    bodyEl.querySelector('#bst-vip').onclick = function () {
-      modal.classList.remove('open');
-      openStoreModal();
-    };
+    bodyEl.querySelector('#bst-coin').onclick = function () { if (!spendCoins(cost)) { modal.classList.remove('open'); toast('Need ' + cost + ' ⚡'); openStoreModal(); return; } modal.classList.remove('open'); sfx('good'); onOk(); };
+    bodyEl.querySelector('#bst-ad').onclick = function () { modal.classList.remove('open'); showRewardedAd(title, onOk); };
+    bodyEl.querySelector('#bst-vip').onclick = function () { modal.classList.remove('open'); openStoreModal(); };
   }
 
-  // ==========================================================================
-  // IAP STORE, CHECKOUT FULFILLMENT & LICENSE KEY REDEMPTION
-  // ==========================================================================
-  function fulfillProduct(skuKey) {
-    const prod = CFG.monetization.iap.products[skuKey];
-    if (!prod) return;
-
-    if (skuKey === 'no_ads') {
-      state.noAds = true;
-      state.coins += 500;
-      games.forEach(function (g) { state.unlocked[g.id] = true; });
-      toast('🎉 Ads Removed Forever + All 14 Games Unlocked + 500 🪙!');
-    } else if (skuKey === 'vip_pass') {
-      state.noAds = true;
-      state.vip = true;
-      state.coins += 1000;
-      games.forEach(function (g) { state.unlocked[g.id] = true; });
-      toast('👑 VIP All-Access Activated! Unlimited Boosts & Zero Ads Forever!');
-    } else if (skuKey === 'coins_1000') {
-      state.coins += 1000;
-      toast('🪙 +1,000 Coins Added to Your Pocket!');
-    } else if (skuKey === 'coins_3500') {
-      state.coins += 3500;
-      toast('🪙 +3,500 Coins Added to Your Vault!');
-    }
-
-    state.analytics.iapOrders++;
-    state.analytics.iapRevenue = Number((state.analytics.iapRevenue + prod.priceNum).toFixed(2));
-    save();
-    sfx('win');
-    updateBannerVisibility();
-    refreshHeader();
-    renderLobbyGrid();
-  }
-
-  function buyProduct(skuKey) {
-    const prod = CFG.monetization.iap.products[skuKey];
-    if (!prod) return;
-    const liveUrl = skuKey === 'no_ads' ? state.customConfig.noAdsUrl : (skuKey === 'vip_pass' ? state.customConfig.vipUrl : prod.checkoutUrl);
-
-    if (state.customConfig.mode === 'production' && liveUrl) {
-      window.open(liveUrl, '_blank');
-      return;
-    }
-    // Sandbox 1-tap realistic Apple Pay / Google Pay / Stripe simulation sheet
-    fulfillProduct(skuKey);
-    document.getElementById('modal-generic').classList.remove('open');
+  function fulfill(sku) {
+    const p = CFG.monetization.iap.products[sku]; if (!p) return;
+    if (sku === 'no_ads') { state.noAds = true; state.coins += 500; games.forEach(function (g) { state.unlocked[g.id] = true; }); toast('🎉 Obligatory Ads Removed Forever + 500 ⚡!'); }
+    else if (sku === 'vip_pass') { state.noAds = true; state.vip = true; state.coins += 1000; games.forEach(function (g) { state.unlocked[g.id] = true; }); toast('👑 VIP All-Access Unlocked!'); }
+    else if (sku === 'coins_1000') { state.coins += 1000; toast('⚡ +1,000 Coins Added!'); }
+    else if (sku === 'coins_3500') { state.coins += 3500; toast('⚡ +3,500 Coins Added!'); }
+    state.analytics.iapOrders++; state.analytics.iapRevenue = Number((state.analytics.iapRevenue + p.priceNum).toFixed(2));
+    save(); sfx('win'); closePaywall(); updateBannerVisibility(); refreshHeader(); renderLobbyGrid();
   }
 
   function openStoreModal() {
-    const modal = document.getElementById('modal-generic');
-    const titleEl = document.getElementById('modal-generic-title');
-    const bodyEl = document.getElementById('modal-generic-body');
-    titleEl.textContent = '🛍️ Pockit Shop & No-Ads Upgrade';
-
-    const prods = CFG.monetization.iap.products;
-    const isSandbox = state.customConfig.mode !== 'production';
-
+    const modal = document.getElementById('modal-generic'), bodyEl = document.getElementById('modal-generic-body');
+    document.getElementById('modal-generic-title').textContent = '🛍️ ' + bi('Pockit Shop', 'Pockit 商城');
+    const ps = CFG.monetization.iap.products;
+    function tRow(k, p) {
+      return '<div class="store-tier" data-buy-sku="' + k + '"><div><div style="font-weight:900;">' + p.title + '</div><div style="font-size:0.74rem;color:var(--text-muted);">' + p.desc + '</div></div><button class="btn btn-primary">' + p.priceText + '</button></div>';
+    }
     bodyEl.innerHTML =
-      (isSandbox
-        ? '<div style="font-size:0.74rem;background:rgba(16,185,129,0.13);color:var(--accent-green);padding:7px 11px;border-radius:10px;margin-bottom:12px;font-weight:700;">⚡ Sandbox Test Checkout Active: Tap any tier below to test instant fulfillment & revenue tracking.</div>'
-        : '') +
-      renderTierHTML('no_ads', prods.no_ads, true, state.noAds && !state.vip ? 'OWNED ✓' : null) +
-      renderTierHTML('vip_pass', prods.vip_pass, true, state.vip ? 'VIP ACTIVE ✓' : null) +
-      renderTierHTML('coins_1000', prods.coins_1000, false, null) +
-      renderTierHTML('coins_3500', prods.coins_3500, false, null) +
-      '<div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;gap:6px;">' +
-        '<input id="license-input" type="text" placeholder="Have a License Code? (e.g. POCKIT-VIP99)" style="flex:1;padding:8px 11px;border-radius:10px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text);font-size:0.8rem;" />' +
-        '<button class="btn" id="license-btn">Redeem</button>' +
-      '</div>' +
-      '<div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;font-size:0.75rem;color:var(--text-muted);">' +
-        '<span>🎬 Need free coins?</span>' +
-        '<button class="btn btn-reward" id="store-free-coins" style="padding:5px 11px;font-size:0.75rem;">Watch Video (+' + CFG.economy.rewardedCoinGrant + ' 🪙)</button>' +
-      '</div>';
-
+      tRow('no_ads', ps.no_ads) + tRow('vip_pass', ps.vip_pass) + tRow('coins_1000', ps.coins_1000) + tRow('coins_3500', ps.coins_3500) +
+      '<div style="margin-top:10px;display:flex;gap:6px;"><input id="license-input" type="text" placeholder="Code: POCKIT-VIP99" style="flex:1;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--cream-pill);color:var(--text);" /><button class="btn" id="license-btn">Redeem</button></div>';
     modal.classList.add('open');
-
     bodyEl.querySelectorAll('[data-buy-sku]').forEach(function (el) {
       el.onclick = function () {
-        const sku = el.getAttribute('data-buy-sku');
-        if ((sku === 'no_ads' && state.noAds) || (sku === 'vip_pass' && state.vip)) {
-          toast('Already unlocked on this device!');
-          return;
-        }
-        buyProduct(sku);
+        const s = el.getAttribute('data-buy-sku');
+        const lu = s === 'no_ads' ? state.customConfig.noAdsUrl : (s === 'vip_pass' ? state.customConfig.vipUrl : ps[s].checkoutUrl);
+        if (state.customConfig.mode === 'production' && lu) { window.open(lu, '_blank'); return; }
+        fulfill(s); modal.classList.remove('open');
       };
     });
-
     bodyEl.querySelector('#license-btn').onclick = function () {
       const code = (bodyEl.querySelector('#license-input').value || '').trim().toUpperCase();
-      const mapped = CFG.monetization.iap.licenseCodes[code];
-      if (mapped) {
-        fulfillProduct(mapped);
-        modal.classList.remove('open');
-      } else {
-        sfx('fail');
-        toast('Invalid code. Try POCKIT-NOADS or POCKIT-VIP99');
-      }
-    };
-
-    bodyEl.querySelector('#store-free-coins').onclick = function () {
-      modal.classList.remove('open');
-      showRewardedAd('+' + CFG.economy.rewardedCoinGrant + ' Free Coins', function () {
-        addCoins(CFG.economy.rewardedCoinGrant, 'Video Reward');
-      });
+      const mp = CFG.monetization.iap.licenseCodes[code];
+      if (mp) { fulfill(mp); modal.classList.remove('open'); } else { sfx('fail'); toast('Try POCKIT-NOADS or POCKIT-VIP99'); }
     };
   }
 
-  function renderTierHTML(key, p, featured, ownedLabel) {
-    return (
-      '<div class="store-tier' + (featured ? ' featured' : '') + '" data-buy-sku="' + key + '">' +
-        '<div>' +
-          '<span class="tier-badge" style="background:' + (key === 'vip_pass' ? '#7c3aed' : (featured ? '#f43f5e' : '#0ea5e9')) + ';">' + p.badge + '</span>' +
-          '<div style="font-weight:900;font-size:0.98rem;">' + p.title + '</div>' +
-          '<div style="font-size:0.76rem;color:var(--text-muted);margin-top:2px;">' + p.desc + '</div>' +
-        '</div>' +
-        '<button class="btn btn-primary" style="min-width:86px;">' + (ownedLabel || p.priceText) + '</button>' +
-      '</div>'
-    );
-  }
-
-  // ==========================================================================
-  // DAILY STREAK MODAL & DAILY QUESTS MODAL & OWNER LIVE-OPS CONSOLE
-  // ==========================================================================
   function openStreakModal() {
-    const modal = document.getElementById('modal-generic');
-    document.getElementById('modal-generic-title').textContent = '🔥 7-Day Offline Streak';
-    const bodyEl = document.getElementById('modal-generic-body');
-    const rewards = CFG.economy.dailyStreakRewards;
-    const curDay = ((state.streak.day - 1) % 7) + 1;
-    const todayAmt = rewards[curDay - 1];
-
+    const modal = document.getElementById('modal-generic'), bodyEl = document.getElementById('modal-generic-body');
+    document.getElementById('modal-generic-title').textContent = '🔥 ' + bi('7-Day Streak', '7 日签到奖励');
+    const rw = CFG.economy.dailyStreakRewards, cd = ((state.streak.day - 1) % 7) + 1, ta = rw[cd - 1];
     let cells = '';
     for (let i = 1; i <= 7; i++) {
-      const isDone = i < curDay || (i === curDay && state.streak.claimedToday);
-      const isToday = i === curDay && !state.streak.claimedToday;
-      cells +=
-        '<div class="streak-day' + (isDone ? ' done' : '') + (isToday ? ' today' : '') + '">' +
-          '<div>D' + i + '</div>' +
-          '<div style="font-size:1.1rem;margin:3px 0;">' + (i === 7 ? '🎁' : '🪙') + '</div>' +
-          '<div>+' + rewards[i - 1] + '</div>' +
-        '</div>';
+      const dn = i < cd || (i === cd && state.streak.claimedToday), td = i === cd && !state.streak.claimedToday;
+      cells += '<div class="streak-day' + (dn ? ' done' : '') + (td ? ' today' : '') + '"><div>D' + i + '</div><div style="font-size:1.1rem;">' + (i === 7 ? '🎁' : '⚡') + '</div><div>+' + rw[i - 1] + '</div></div>';
     }
-
-    bodyEl.innerHTML =
-      '<p style="margin-top:0;font-size:0.86rem;color:var(--text-muted);">Come back daily (even without Wi-Fi!) to stack free Pocket Coins.</p>' +
-      '<div class="streak-grid">' + cells + '</div>' +
-      (state.streak.claimedToday
-        ? '<div class="banner-note">✅ Today\'s Streak Claimed! Come back tomorrow.</div>'
-        : '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-            '<button class="btn btn-primary" id="stk-claim" style="flex:1;padding:12px;">Claim +' + todayAmt + ' 🪙</button>' +
-            '<button class="btn btn-reward" id="stk-double" style="flex:1;padding:12px;">🎬 2× Claim (+' + (todayAmt * 2) + ' 🪙)</button>' +
-          '</div>');
-
+    bodyEl.innerHTML = '<div class="streak-grid">' + cells + '</div>' +
+      (state.streak.claimedToday ? '<div class="banner-note">✅ Claimed today! Come back tomorrow.</div>' :
+      '<div style="display:flex;gap:8px;"><button class="btn btn-primary" id="stk-claim" style="flex:1;">Claim +' + ta + '</button><button class="btn btn-reward" id="stk-double" style="flex:1;">🎬 2× (+' + (ta * 2) + ')</button></div>');
     modal.classList.add('open');
-
-    const c1 = bodyEl.querySelector('#stk-claim');
-    if (c1) {
-      c1.onclick = function () {
-        state.streak.claimedToday = true;
-        state.streak.lastClaimDate = todayStr();
-        state.streak.day++;
-        addCoins(todayAmt, 'Daily Streak!');
-        openStreakModal();
-      };
-    }
-    const c2 = bodyEl.querySelector('#stk-double');
-    if (c2) {
-      c2.onclick = function () {
-        modal.classList.remove('open');
-        showRewardedAd('2× Daily Streak (+' + (todayAmt * 2) + ' 🪙)', function () {
-          state.streak.claimedToday = true;
-          state.streak.lastClaimDate = todayStr();
-          state.streak.day++;
-          addCoins(todayAmt * 2, '2× Daily Streak!');
-        });
-      };
-    }
+    const c1 = bodyEl.querySelector('#stk-claim'); if (c1) c1.onclick = function () { state.streak.claimedToday = true; state.streak.lastClaimDate = todayStr(); state.streak.day++; addCoins(ta, 'Daily Gift!'); openStreakModal(); };
+    const c2 = bodyEl.querySelector('#stk-double'); if (c2) c2.onclick = function () { modal.classList.remove('open'); showRewardedAd('2× Daily Gift', function () { state.streak.claimedToday = true; state.streak.lastClaimDate = todayStr(); state.streak.day++; addCoins(ta * 2, '2× Gift!'); }); };
   }
 
   function openQuestsModal() {
-    const modal = document.getElementById('modal-generic');
-    document.getElementById('modal-generic-title').textContent = '🎯 Daily Pocket Quests';
-    const bodyEl = document.getElementById('modal-generic-body');
-
-    let html = '<p style="margin-top:0;font-size:0.84rem;color:var(--text-muted);">JindoBlu-style cross-game missions reset every midnight.</p>';
+    const modal = document.getElementById('modal-generic'), bodyEl = document.getElementById('modal-generic-body');
+    document.getElementById('modal-generic-title').textContent = '🎯 ' + bi('Daily Quests', '每日任务');
+    let html = '';
     QUEST_DEFS.forEach(function (q) {
-      const p = q.progress();
-      const done = p[0] >= p[1];
-      const claimed = !!state.quests.claimed[q.id];
-      html +=
-        '<div class="store-tier" style="cursor:default;">' +
-          '<div style="flex:1;">' +
-            '<div style="font-weight:900;font-size:0.94rem;">' + q.title + ' <span style="color:var(--primary);">(' + p[0] + '/' + p[1] + ')</span></div>' +
-            '<div style="font-size:0.76rem;color:var(--text-muted);">' + q.desc + '</div>' +
-          '</div>' +
-          (claimed
-            ? '<span style="font-weight:800;color:var(--accent-green);font-size:0.8rem;">Claimed ✓</span>'
-            : (done
-                ? '<button class="btn btn-reward" data-claim-q="' + q.id + '">Claim +' + q.reward + ' 🪙</button>'
-                : '<span style="font-weight:800;color:var(--text-muted);font-size:0.8rem;">+' + q.reward + ' 🪙</span>')) +
-        '</div>';
+      const p = q.progress(), dn = p[0] >= p[1], cl = !!state.quests.claimed[q.id];
+      html += '<div class="store-tier" style="cursor:default;"><div><div style="font-weight:900;">' + q.title + ' (' + p[0] + '/' + p[1] + ')</div><div style="font-size:0.74rem;color:var(--text-muted);">' + q.desc + '</div></div>' + (cl ? '✅' : (dn ? '<button class="btn btn-reward" data-claim-q="' + q.id + '">+' + q.reward + '</button>' : '<span style="font-weight:800;font-size:0.8rem;">+' + q.reward + '</span>')) + '</div>';
     });
-
-    bodyEl.innerHTML = html;
-    modal.classList.add('open');
-
-    bodyEl.querySelectorAll('[data-claim-q]').forEach(function (btn) {
-      btn.onclick = function () {
-        const qid = btn.getAttribute('data-claim-q');
-        const q = QUEST_DEFS.find(function (x) { return x.id === qid; });
-        if (q && !state.quests.claimed[qid]) {
-          state.quests.claimed[qid] = true;
-          addCoins(q.reward, 'Quest Complete!');
-          openQuestsModal();
-        }
+    bodyEl.innerHTML = html; modal.classList.add('open');
+    bodyEl.querySelectorAll('[data-claim-q]').forEach(function (b) {
+      b.onclick = function () {
+        const id = b.getAttribute('data-claim-q'), q = QUEST_DEFS.find(function (x) { return x.id === id; });
+        if (q && !state.quests.claimed[id]) { state.quests.claimed[id] = true; addCoins(q.reward, 'Quest Done!'); openQuestsModal(); }
       };
     });
   }
 
-  // Owner Monetization & Live-Ops Dashboard (For the non-technical founder!)
   function openOwnerModal() {
-    const modal = document.getElementById('modal-generic');
-    document.getElementById('modal-generic-title').textContent = '🛠️ Owner Ad & IAP Console (运营与变现后台)';
-    const bodyEl = document.getElementById('modal-generic-body');
-
-    // Estimated Ad eCPM calculation ($1.20 banner eCPM, $9.50 interstitial eCPM, $22.00 rewarded eCPM)
-    const estAdRev = (
-      (state.analytics.bannerImps * 0.0012) +
-      (state.analytics.interstitialImps * 0.0095) +
-      (state.analytics.rewardedImps * 0.022)
-    ).toFixed(2);
-    const totalEst = (Number(estAdRev) + Number(state.analytics.iapRevenue)).toFixed(2);
-
+    const modal = document.getElementById('modal-generic'), bodyEl = document.getElementById('modal-generic-body');
+    document.getElementById('modal-generic-title').textContent = '🛠️ Owner Ad & IAP Console';
+    const estAd = (state.analytics.bannerImps * 0.0012 + state.analytics.interstitialImps * 0.0095 + state.analytics.rewardedImps * 0.022).toFixed(2);
+    const total = (Number(estAd) + Number(state.analytics.iapRevenue)).toFixed(2);
     bodyEl.innerHTML =
-      '<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px;">' +
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">' +
         '<div class="stat"><div class="stat-lbl">Banner / Interstitial</div><div class="stat-num">' + state.analytics.bannerImps + ' / ' + state.analytics.interstitialImps + '</div></div>' +
-        '<div class="stat"><div class="stat-lbl">Rewarded Videos</div><div class="stat-num">' + state.analytics.rewardedImps + '</div></div>' +
-        '<div class="stat"><div class="stat-lbl">IAP Orders</div><div class="stat-num">' + state.analytics.iapOrders + ' ($' + state.analytics.iapRevenue.toFixed(2) + ')</div></div>' +
-        '<div class="stat"><div class="stat-lbl">Total Est. Revenue</div><div class="stat-num" style="color:var(--accent-green);">$' + totalEst + '</div></div>' +
+        '<div class="stat"><div class="stat-lbl">Rewarded / Orders</div><div class="stat-num">' + state.analytics.rewardedImps + ' / ' + state.analytics.iapOrders + '</div></div>' +
       '</div>' +
-      '<div style="font-weight:800;font-size:0.82rem;margin-bottom:6px;">🧪 1-Click Funnel Testers (一键测试广告与断网防逃单):</div>' +
-      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">' +
-        '<button class="btn" id="adm-test-int">Test Interstitial Ad</button>' +
-        '<button class="btn btn-reward" id="adm-test-rw">Test Rewarded Video</button>' +
-        '<button class="btn' + (state.simulateOffline ? ' selected' : '') + '" id="adm-toggle-off">' +
-          (state.simulateOffline ? '✈️ Simulating Offline: ON' : '🌐 Simulate Airplane Offline') +
-        '</button>' +
-        '<button class="btn" id="adm-reset-vip">Reset Purchases (Test Free User)</button>' +
-      '</div>' +
-      '<div style="font-weight:800;font-size:0.82rem;margin-bottom:6px;">🔑 Live Production Keys (上线时粘贴即可切换真收款):</div>' +
-      '<div style="display:flex;flex-direction:column;gap:7px;font-size:0.78rem;">' +
-        '<input id="cfg-adsense" type="text" placeholder="Google AdSense Client ID (ca-pub-...)" value="' + (state.customConfig.googleAdClient || '') + '" style="padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text);" />' +
-        '<input id="cfg-noads-url" type="text" placeholder="Stripe / LemonSqueezy $5.99 Remove Ads URL" value="' + (state.customConfig.noAdsUrl || '') + '" style="padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text);" />' +
-        '<input id="cfg-vip-url" type="text" placeholder="Stripe / LemonSqueezy $9.99 VIP Pass URL" value="' + (state.customConfig.vipUrl || '') + '" style="padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg-soft);color:var(--text);" />' +
-        '<button class="btn btn-primary" id="cfg-save-btn">Save Monetization Config</button>' +
+      '<div class="banner-note" style="margin-bottom:10px;">Total Est. Revenue: $' + total + '</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">' +
+        '<button class="btn" id="adm-test-int">Test Interstitial</button>' +
+        '<button class="btn btn-reward" id="adm-test-rw">Test Video</button>' +
+        '<button class="btn" id="adm-toggle-off">' + (state.simulateOffline ? '✈️ Offline: ON' : '🌐 Sim Offline') + '</button>' +
+        '<button class="btn" id="adm-reset-vip">Reset Free User</button>' +
       '</div>';
-
     modal.classList.add('open');
-
-    bodyEl.querySelector('#adm-test-int').onclick = function () {
-      modal.classList.remove('open');
-      maybeShowInterstitial('owner_test', null, true);
-    };
-    bodyEl.querySelector('#adm-test-rw').onclick = function () {
-      modal.classList.remove('open');
-      showRewardedAd('+100 Test Coins', function () { addCoins(100, 'Owner Test'); });
-    };
-    bodyEl.querySelector('#adm-toggle-off').onclick = function () {
-      state.simulateOffline = !state.simulateOffline;
-      save();
-      updateBannerVisibility();
-      refreshHeader();
-      openOwnerModal();
-    };
-    bodyEl.querySelector('#adm-reset-vip').onclick = function () {
-      state.noAds = false;
-      state.vip = false;
-      state.unlocked = {};
-      save();
-      updateBannerVisibility();
-      refreshHeader();
-      renderLobbyGrid();
-      toast('Reset to Free Ad-Supported Player!');
-      openOwnerModal();
-    };
-    bodyEl.querySelector('#cfg-save-btn').onclick = function () {
-      state.customConfig.googleAdClient = bodyEl.querySelector('#cfg-adsense').value.trim();
-      state.customConfig.noAdsUrl = bodyEl.querySelector('#cfg-noads-url').value.trim();
-      state.customConfig.vipUrl = bodyEl.querySelector('#cfg-vip-url').value.trim();
-      state.customConfig.mode = (state.customConfig.noAdsUrl || state.customConfig.googleAdClient) ? 'production' : 'sandbox';
-      save();
-      toast('✅ Saved! Mode: ' + state.customConfig.mode.toUpperCase());
-      modal.classList.remove('open');
-    };
+    bodyEl.querySelector('#adm-test-int').onclick = function () { modal.classList.remove('open'); maybeShowInterstitial('owner_test', null, true); };
+    bodyEl.querySelector('#adm-test-rw').onclick = function () { modal.classList.remove('open'); showRewardedAd('+100 Coins', function () { addCoins(100, 'Test'); }); };
+    bodyEl.querySelector('#adm-toggle-off').onclick = function () { state.simulateOffline = !state.simulateOffline; save(); updateBannerVisibility(); openOwnerModal(); };
+    bodyEl.querySelector('#adm-reset-vip').onclick = function () { state.noAds = false; state.vip = false; state.unlocked = {}; save(); updateBannerVisibility(); refreshHeader(); renderLobbyGrid(); toast('Reset to Free User'); openOwnerModal(); };
   }
 
   // ==========================================================================
-  // GAME REGISTRY, SOFT-LOCK UNLOCKING & ROUTING
+  // SETTINGS SCREEN BINDING (Volume, Music, Dark Mode, Vibration, Ads, FPS, Lang)
   // ==========================================================================
-  const games = [];
-  let activeCat = 'all';
-  let activeCleanup = null;
-  let activeGame = null;
+  function syncSettingsUI() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    const set = function (id, txt) { const e = document.getElementById(id); if (e) e.textContent = txt; };
+    set('st-heading', bi('SETTINGS', '设置'));
+    set('lbl-volume', bi('Volume', '音量'));
+    set('lbl-music', bi('Music', '舒缓背景音'));
+    set('lbl-dark', bi('Dark Mode', '深色护眼模式'));
+    set('lbl-vib', bi('Vibration', '震动反馈'));
+    set('lbl-targeted', bi('Targeted Ads', '个性化广告'));
+    set('lbl-res', bi('Resolution', '清晰度'));
+    set('lbl-fps', bi('Maximum FPS', '最高帧率'));
+    set('lbl-lang', bi('Language', '语言'));
+    set('set-lang-txt', state.lang === 'zh' ? '中文 (Simplified)' : 'System Language (EN)');
+    set('btn-restore-iap', bi('RESTORE PURCHASING', '恢复已购买项目'));
+    set('hdr-noads-txt', state.vip ? 'VIP' : (state.noAds ? 'AD-FREE' : bi('REMOVE ADS', '去广告')));
 
-  function registerGame(def) {
-    games.push(def);
+    document.getElementById('set-volume').value = state.volume;
+    document.getElementById('set-res').value = state.resolution;
+    document.getElementById('set-fps').value = state.maxFps;
+    document.getElementById('fps-display').textContent = state.maxFps;
+    const ball = document.getElementById('fps-ball');
+    if (ball) ball.style.animationDuration = state.maxFps >= 60 ? '0.65s' : (state.maxFps >= 45 ? '1.0s' : '1.45s');
+
+    document.getElementById('tog-music').classList.toggle('on', !!state.music);
+    document.getElementById('tog-dark').classList.toggle('on', state.theme === 'dark');
+    document.getElementById('tog-vib').classList.toggle('on', !!state.vibration);
+    document.getElementById('tog-targeted').classList.toggle('on', !!state.targetedAds);
   }
 
-  function isGameUnlocked(g) {
-    return !g.lockedByDefault || state.noAds || state.vip || !!state.unlocked[g.id];
+  function refreshHeader() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    const numEl = document.getElementById('hdr-coins-num'); if (numEl) numEl.textContent = state.coins;
+    const btn = document.getElementById('hdr-noads');
+    const txt = document.getElementById('hdr-noads-txt');
+    if (btn && txt) {
+      btn.classList.toggle('vip-on', state.noAds || state.vip);
+      txt.textContent = state.vip ? 'VIP ACTIVE' : (state.noAds ? 'AD-FREE' : bi('REMOVE ADS', '去广告'));
+    }
   }
 
-  function promptUnlockGame(g) {
-    const cost = CFG.economy.unlockGameCost;
-    const modal = document.getElementById('modal-generic');
-    document.getElementById('modal-generic-title').textContent = '🔓 Unlock ' + g.title;
-    const bodyEl = document.getElementById('modal-generic-body');
-
-    bodyEl.innerHTML =
-      '<div style="text-align:center;padding:12px 0;">' +
-        '<div style="font-size:3rem;">' + g.icon + '</div>' +
-        '<div style="font-weight:900;font-size:1.1rem;margin:6px 0;">' + g.title + '</div>' +
-        '<div style="font-size:0.84rem;color:var(--text-muted);">' + g.desc + '</div>' +
-      '</div>' +
-      '<div style="display:flex;flex-direction:column;gap:9px;margin-top:10px;">' +
-        '<button class="btn btn-primary" id="ulk-coins" style="padding:12px;">🪙 Unlock Permanently (' + cost + ' Coins)</button>' +
-        '<button class="btn btn-reward" id="ulk-ad" style="padding:12px;">🎬 Watch 1 Short Video to Unlock FREE</button>' +
-        '<button class="btn" id="ulk-noads" style="padding:11px;">🚫 Unlock ALL 14 Games + Remove Ads ($5.99)</button>' +
-      '</div>';
-
-    modal.classList.add('open');
-
-    bodyEl.querySelector('#ulk-coins').onclick = function () {
-      if (!spendCoins(cost)) {
-        modal.classList.remove('open');
-        toast('Need ' + cost + ' 🪙! Watch a video or grab a Coin Pack.');
-        openStoreModal();
-        return;
-      }
-      state.unlocked[g.id] = true;
-      save();
-      modal.classList.remove('open');
-      sfx('win');
-      renderLobbyGrid();
-      launchGame(g.id);
-    };
-
-    bodyEl.querySelector('#ulk-ad').onclick = function () {
-      modal.classList.remove('open');
-      showRewardedAd('Unlock ' + g.title, function () {
-        state.unlocked[g.id] = true;
-        save();
-        renderLobbyGrid();
-        launchGame(g.id);
-      });
-    };
-
-    bodyEl.querySelector('#ulk-noads').onclick = function () {
-      modal.classList.remove('open');
-      openStoreModal();
-    };
-  }
+  // ==========================================================================
+  // PURE VISUAL 2-COLUMN POSTER LOBBY (ZERO CLUTTER, INSTANT RECOGNITION)
+  // ==========================================================================
+  const games = []; let activeCat = 'all', activeCleanup = null;
+  function registerGame(def) { games.push(def); }
+  function isUnlocked(g) { return !g.lockedByDefault || state.noAds || state.vip || !!state.unlocked[g.id]; }
 
   function renderCategories() {
-    const el = document.getElementById('cat-bar');
-    if (!el) return;
+    const el = document.getElementById('cat-bar'); if (!el) return;
     const cats = [
-      { id: 'all', label: '🔥 All Games (' + games.length + ')' },
-      { id: 'brain', label: '🧠 Brain & Logic' },
-      { id: 'word', label: '🔤 Words & Cards' },
-      { id: '2p', label: '👥 2-Player Board' },
-      { id: 'arcade', label: '🕹️ Retro Arcade' }
+      { id: 'all', label: bi('ALL (' + games.length + ')', '全部 (' + games.length + ')') },
+      { id: 'brain', label: bi('BRAIN', '益智') },
+      { id: 'word', label: bi('WORDS & CARDS', '猜词与纸牌') },
+      { id: '2p', label: bi('2 PLAYER', '双人同屏') },
+      { id: 'arcade', label: bi('ARCADE', '街机') }
     ];
     el.innerHTML = '';
     cats.forEach(function (c) {
       const b = document.createElement('button');
       b.className = 'cat-chip' + (activeCat === c.id ? ' active' : '');
       b.textContent = c.label;
-      b.onclick = function () {
-        sfx('tap');
-        activeCat = c.id;
-        renderCategories();
-        renderLobbyGrid();
-      };
+      b.onclick = function () { sfx('tap'); activeCat = c.id; renderCategories(); renderLobbyGrid(); };
       el.appendChild(b);
     });
   }
 
   function renderLobbyGrid() {
-    const grid = document.getElementById('toybox-grid');
-    if (!grid) return;
+    const grid = document.getElementById('toybox-grid'); if (!grid) return;
     grid.innerHTML = '';
-    const list = games.filter(function (g) {
-      return activeCat === 'all' || (g.cats && g.cats.indexOf(activeCat) !== -1);
-    });
 
-    list.forEach(function (g) {
-      const unlocked = isGameUnlocked(g);
+    games.filter(function (g) {
+      return activeCat === 'all' || (g.cats && g.cats.indexOf(activeCat) !== -1);
+    }).forEach(function (g) {
+      const meta = POSTER_META[g.id] || { img: '', titleColor: '#ffffff', bar: '#38bdf8', darkBg: true };
+      const un = isUnlocked(g);
       const best = getBest(g.id, null);
+
       const card = document.createElement('div');
-      card.className = 'toy-card';
+      card.className = 'poster-card';
       card.setAttribute('data-game-card', g.id);
 
+      let artLayer = '';
+      if (meta.fallback === 'simon') {
+        artLayer = '<div class="simon-art-wrap"><div class="simon-art-disc"><div class="sa-q1"></div><div class="sa-q2"></div><div class="sa-q3"></div><div class="sa-q4"></div><div class="sa-center"></div></div></div>';
+      } else if (meta.fallback === 'solitaire') {
+        artLayer =
+          '<div class="vec-art-wrap vec-solitaire">' +
+            '<svg viewBox="0 0 240 310" class="vec-art-svg" aria-hidden="true">' +
+              '<defs>' +
+                '<radialGradient id="sfelt" cx="50%" cy="62%" r="72%"><stop offset="0%" stop-color="#16a34a"/><stop offset="65%" stop-color="#0f7a38"/><stop offset="100%" stop-color="#094a24"/></radialGradient>' +
+                '<filter id="csh"><feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#052e16" flood-opacity="0.55"/></filter>' +
+              '</defs>' +
+              '<rect width="240" height="310" fill="url(#sfelt)"/>' +
+              '<circle cx="120" cy="205" r="95" fill="rgba(255,255,255,0.06)"/>' +
+              '<g transform="translate(26,120) rotate(-18 48 70)" filter="url(#csh)">' +
+                '<rect width="96" height="136" rx="14" fill="#fff" stroke="#e2e8f0" stroke-width="2"/>' +
+                '<text x="14" y="30" font-size="24" font-weight="900" fill="#dc2626" font-family="Arial">K</text>' +
+                '<text x="14" y="52" font-size="20" fill="#dc2626">♥</text>' +
+                '<text x="48" y="92" font-size="48" text-anchor="middle" fill="#dc2626">♥</text>' +
+              '</g>' +
+              '<g transform="translate(116,122) rotate(17 48 70)" filter="url(#csh)">' +
+                '<rect width="96" height="136" rx="14" fill="#fff" stroke="#e2e8f0" stroke-width="2"/>' +
+                '<text x="14" y="30" font-size="24" font-weight="900" fill="#1e293b" font-family="Arial">Q</text>' +
+                '<text x="14" y="52" font-size="20" fill="#1e293b">♣</text>' +
+                '<text x="48" y="92" font-size="48" text-anchor="middle" fill="#1e293b">♣</text>' +
+              '</g>' +
+              '<g transform="translate(70,114) rotate(-2 50 74)" filter="url(#csh)">' +
+                '<rect width="100" height="146" rx="15" fill="#fffcf5" stroke="#fbbf24" stroke-width="3"/>' +
+                '<text x="15" y="32" font-size="26" font-weight="900" fill="#0f172a" font-family="Arial">A</text>' +
+                '<text x="15" y="55" font-size="22" fill="#0f172a">♠</text>' +
+                '<text x="50" y="99" font-size="56" text-anchor="middle" fill="#0f172a">♠</text>' +
+                '<text x="85" y="130" font-size="22" text-anchor="end" fill="#dc2626">♦</text>' +
+              '</g>' +
+              '<circle cx="42" cy="112" r="5" fill="#fde047"/><circle cx="198" cy="108" r="4" fill="#fde047"/>' +
+              '<path d="M188 128 l4 10 10 4 -10 4 -4 10 -4-10 -10-4 10-4z" fill="#fef08a"/>' +
+              '<path d="M40 245 l3 8 8 3 -8 3 -3 8 -3-8 -8-3 8-3z" fill="#fef08a"/>' +
+            '</svg>' +
+          '</div>';
+      } else if (meta.fallback === 'sudoku') {
+        artLayer =
+          '<div class="vec-art-wrap vec-sudoku">' +
+            '<svg viewBox="0 0 240 310" class="vec-art-svg" aria-hidden="true">' +
+              '<defs>' +
+                '<linearGradient id="sdkbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient>' +
+                '<filter id="ssh"><feDropShadow dx="0" dy="10" stdDeviation="7" flood-color="#1e3a8a" flood-opacity="0.24"/></filter>' +
+              '</defs>' +
+              '<rect width="240" height="310" fill="url(#sdkbg)"/>' +
+              '<g transform="translate(26,112) rotate(-6 94 94)" filter="url(#ssh)">' +
+                '<rect width="188" height="188" rx="22" fill="#1e40af"/>' +
+                '<rect x="7" y="7" width="174" height="174" rx="16" fill="#eff6ff"/>' +
+                '<rect x="13" y="13" width="50" height="50" rx="11" fill="#3b82f6"/>' +
+                '<rect x="69" y="13" width="50" height="50" rx="11" fill="#ffffff" stroke="#bfdbfe" stroke-width="2"/>' +
+                '<rect x="125" y="13" width="50" height="50" rx="11" fill="#fbbf24"/>' +
+                '<rect x="13" y="69" width="50" height="50" rx="11" fill="#ffffff" stroke="#bfdbfe" stroke-width="2"/>' +
+                '<rect x="69" y="69" width="50" height="50" rx="11" fill="#10b981"/>' +
+                '<rect x="125" y="69" width="50" height="50" rx="11" fill="#ffffff" stroke="#bfdbfe" stroke-width="2"/>' +
+                '<rect x="13" y="125" width="50" height="50" rx="11" fill="#ec4899"/>' +
+                '<rect x="69" y="125" width="50" height="50" rx="11" fill="#ffffff" stroke="#bfdbfe" stroke-width="2"/>' +
+                '<rect x="125" y="125" width="50" height="50" rx="11" fill="#6366f1"/>' +
+                '<text x="38" y="48" font-size="30" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial">9</text>' +
+                '<text x="94" y="48" font-size="30" font-weight="900" text-anchor="middle" fill="#1e3a8a" font-family="Arial">3</text>' +
+                '<text x="150" y="48" font-size="30" font-weight="900" text-anchor="middle" fill="#78350f" font-family="Arial">7</text>' +
+                '<text x="38" y="104" font-size="30" font-weight="900" text-anchor="middle" fill="#1e3a8a" font-family="Arial">4</text>' +
+                '<text x="94" y="104" font-size="30" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial">5</text>' +
+                '<text x="150" y="104" font-size="30" font-weight="900" text-anchor="middle" fill="#1e3a8a" font-family="Arial">2</text>' +
+                '<text x="38" y="160" font-size="30" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial">1</text>' +
+                '<text x="94" y="160" font-size="30" font-weight="900" text-anchor="middle" fill="#1e3a8a" font-family="Arial">8</text>' +
+                '<text x="150" y="160" font-size="30" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial">6</text>' +
+              '</g>' +
+              '<circle cx="206" cy="118" r="7" fill="#fbbf24"/><path d="M24 252 l4 9 9 4 -9 4 -4 9 -4-9 -9-4 9-4z" fill="#3b82f6"/>' +
+            '</svg>' +
+          '</div>';
+      } else if (meta.fallback === 'brick') {
+        artLayer =
+          '<div class="vec-art-wrap vec-brick">' +
+            '<svg viewBox="0 0 240 310" class="vec-art-svg" aria-hidden="true">' +
+              '<defs>' +
+                '<linearGradient id="brkbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#17153b"/><stop offset="65%" stop-color="#2e1065"/><stop offset="100%" stop-color="#0f172a"/></linearGradient>' +
+                '<linearGradient id="btrail" x1="0" y1="1" x2="1" y2="0"><stop offset="0%" stop-color="#22d3ee" stop-opacity="0"/><stop offset="100%" stop-color="#22d3ee" stop-opacity="0.85"/></linearGradient>' +
+              '</defs>' +
+              '<rect width="240" height="310" fill="url(#brkbg)"/>' +
+              '<rect x="18" y="96" width="46" height="20" rx="6" fill="#f43f5e"/><rect x="70" y="96" width="46" height="20" rx="6" fill="#fb923c"/>' +
+              '<rect x="122" y="96" width="46" height="20" rx="6" fill="#facc15"/><rect x="174" y="96" width="46" height="20" rx="6" fill="#4ade80"/>' +
+              '<rect x="18" y="122" width="46" height="20" rx="6" fill="#38bdf8"/><rect x="70" y="122" width="46" height="20" rx="6" fill="#818cf8"/>' +
+              '<rect x="122" y="122" width="46" height="20" rx="6" fill="#e879f9" opacity="0.25"/><rect x="174" y="122" width="46" height="20" rx="6" fill="#f43f5e"/>' +
+              '<rect x="18" y="148" width="46" height="20" rx="6" fill="#facc15"/><rect x="70" y="148" width="46" height="20" rx="6" fill="#4ade80"/>' +
+              '<rect x="174" y="148" width="46" height="20" rx="6" fill="#38bdf8"/>' +
+              '<polygon points="104,256 144,144 155,151 116,259" fill="url(#btrail)"/>' +
+              '<circle cx="148" cy="146" r="17" fill="#22d3ee" opacity="0.32"/><circle cx="148" cy="146" r="11" fill="#ffffff"/>' +
+              '<rect x="132" y="126" width="12" height="12" rx="3" fill="#e879f9" transform="rotate(25 138 132)"/>' +
+              '<rect x="158" y="130" width="9" height="9" rx="2" fill="#facc15" transform="rotate(-18 162 134)"/>' +
+              '<circle cx="166" cy="158" r="4" fill="#fb7185"/>' +
+              '<rect x="64" y="256" width="112" height="18" rx="9" fill="#22d3ee"/>' +
+              '<rect x="70" y="259" width="100" height="6" rx="3" fill="#cffafe" opacity="0.8"/>' +
+              '<circle cx="36" cy="212" r="3" fill="#fff" opacity="0.6"/><circle cx="204" cy="198" r="3.5" fill="#fde047" opacity="0.8"/>' +
+            '</svg>' +
+          '</div>';
+      } else {
+        artLayer = '<img class="poster-img" src="' + meta.img + '" alt="' + g.title + '" decoding="async" />';
+      }
+
+      let stickerHtml = '';
+      if (meta.sticker === 'popular') stickerHtml = '<div class="sticker-ribbon sticker-popular">MOST<br/>POPULAR!</div>';
+      if (meta.sticker === 'new') stickerHtml = '<div class="sticker-ribbon sticker-new">NEW!</div>';
+
+      const bottomChip = !un
+        ? '<div class="poster-lock-chip">🔒 150⚡ / AD</div>'
+        : (best !== null ? '<div class="poster-best-chip">🏆 ' + (g.formatBest ? g.formatBest(best) : best) + '</div>' : '');
+
       card.innerHTML =
-        '<div>' +
-          '<div class="toy-banner" style="background:' + g.gradient + ';">' +
-            '<span class="toy-emoji">' + g.icon + '</span>' +
-            '<span class="toy-tag">' + g.badge + '</span>' +
-            (!unlocked ? '<span class="toy-lock-pill">🔒 150🪙 / AD</span>' : '') +
+        stickerHtml +
+        '<div class="poster-inner" style="background:' + (meta.darkBg ? '#1e1b2e' : '#fff7eb') + ';">' +
+          artLayer +
+          '<div class="poster-top-overlay ' + (meta.darkBg ? 'dark-bg' : 'light-bg') + '">' +
+            '<div class="poster-title" style="color:' + meta.titleColor + ';">' + g.title + '</div>' +
+            '<div class="poster-accent-bar" style="background:' + meta.bar + ';"></div>' +
           '</div>' +
-          '<div class="toy-title" style="margin-top:10px;">' + g.title + '</div>' +
-          '<div class="toy-desc">' + g.desc + '</div>' +
-        '</div>' +
-        '<div class="toy-meta">' +
-          '<span>' + (best !== null ? ('🏆 Best: ' + (g.formatBest ? g.formatBest(best) : best)) : g.meta) + '</span>' +
-          '<span class="toy-play">' + (unlocked ? 'PLAY ▶' : 'UNLOCK 🔓') + '</span>' +
+          bottomChip +
         '</div>';
 
       card.onclick = function () {
         sfx('tap');
-        if (!unlocked) {
-          promptUnlockGame(g);
-          return;
-        }
+        if (!un) { promptUnlock(g); return; }
         launchGame(g.id);
       };
       grid.appendChild(card);
     });
+
+    // Special Share Card & Coming Soon Card (just like the App Store reference!)
+    if (activeCat === 'all') {
+      const shareCard = document.createElement('div');
+      shareCard.className = 'poster-card poster-share';
+      shareCard.innerHTML =
+        '<div class="poster-inner">' +
+          '<div class="share-logo-box"><div class="share-logo-txt">POCKIT GAMES</div><div class="share-logo-bar"></div><div style="font-size:0.62rem;font-weight:900;color:#475569;">NO WIFI GAMES</div></div>' +
+          '<div class="share-copy">' + bi('TELL YOUR<br/>FRIENDS ABOUT<br/>THE FUN!', '分享给同机朋友<br/>一起断网解压！') + '</div>' +
+          '<div class="share-cta-pill">' + bi('SHARE<br/>NOW', '立即<br/>分享') + '</div>' +
+        '</div>';
+      shareCard.onclick = function () {
+        sfx('good');
+        const url = window.location.href;
+        if (navigator.share) {
+          navigator.share({ title: 'Pockit: Offline No Wifi Games', text: '14 fun offline games for flights!', url: url }).catch(function () {});
+        } else if (navigator.clipboard) {
+          navigator.clipboard.writeText(url).then(function () { toast('✅ Link copied! Share with friends!'); }).catch(function () {});
+        }
+      };
+      grid.appendChild(shareCard);
+
+      const soonCard = document.createElement('div');
+      soonCard.className = 'poster-card poster-soon';
+      soonCard.innerHTML = '<div class="poster-inner"><div style="font-size:2.4rem;">👑</div><div>' + bi('MORE<br/>COMING<br/>SOON!', '更多新游戏<br/>即将上线！') + '</div></div>';
+      grid.appendChild(soonCard);
+    }
+  }
+
+  function promptUnlock(g) {
+    const cost = CFG.economy.unlockGameCost, modal = document.getElementById('modal-generic'), bodyEl = document.getElementById('modal-generic-body');
+    document.getElementById('modal-generic-title').textContent = '🔓 Unlock ' + g.title;
+    bodyEl.innerHTML =
+      '<div style="text-align:center;padding:8px 0 14px;"><div style="font-size:3rem;">' + g.icon + '</div><div style="font-weight:900;font-size:1.1rem;">' + g.title + '</div></div>' +
+      '<div style="display:flex;flex-direction:column;gap:9px;">' +
+        '<button class="btn btn-primary" id="ulk-coins" style="padding:12px;">⚡ Unlock (' + cost + ' Coins)</button>' +
+        '<button class="btn btn-reward" id="ulk-ad" style="padding:12px;">🎬 Watch 1 Ad to Unlock FREE</button>' +
+        '<button class="btn" id="ulk-noads" style="padding:11px;">🚫 Unlock ALL + Remove Ads (US$5.99)</button>' +
+      '</div>';
+    modal.classList.add('open');
+    bodyEl.querySelector('#ulk-coins').onclick = function () { if (!spendCoins(cost)) { modal.classList.remove('open'); toast('Need ' + cost + ' ⚡!'); openStoreModal(); return; } state.unlocked[g.id] = true; save(); modal.classList.remove('open'); sfx('win'); renderLobbyGrid(); launchGame(g.id); };
+    bodyEl.querySelector('#ulk-ad').onclick = function () { modal.classList.remove('open'); showRewardedAd('Unlock ' + g.title, function () { state.unlocked[g.id] = true; save(); renderLobbyGrid(); launchGame(g.id); }); };
+    bodyEl.querySelector('#ulk-noads').onclick = function () { modal.classList.remove('open'); openPaywall(); };
   }
 
   function launchGame(id) {
-    const g = games.find(function (x) { return x.id === id; });
-    if (!g) return;
-    if (typeof activeCleanup === 'function') {
-      try { activeCleanup(); } catch (e) {}
-    }
-    activeCleanup = null;
-    activeGame = g;
-    recordGameStart(g.id);
-
+    const g = games.find(function (x) { return x.id === id; }); if (!g) return;
+    if (typeof activeCleanup === 'function') try { activeCleanup(); } catch (e) {}
+    activeCleanup = null; recordGameStart(g.id);
     document.getElementById('lobby-wrap').classList.add('hidden');
-    const st = document.getElementById('stage-wrap');
-    st.classList.add('open');
+    document.getElementById('stage-wrap').classList.add('open');
     document.getElementById('stage-name').innerHTML = '<span>' + g.icon + '</span><span>' + g.title + '</span>';
-
-    const area = document.getElementById('stage-canvas-area');
-    area.innerHTML = '';
-    const clean = g.mount(area, window.PockitOS);
-    if (typeof clean === 'function') activeCleanup = clean;
+    const area = document.getElementById('stage-canvas-area'); area.innerHTML = '';
+    const cl = g.mount(area, window.PockitOS);
+    if (typeof cl === 'function') activeCleanup = cl;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function exitToLobby() {
-    if (typeof activeCleanup === 'function') {
-      try { activeCleanup(); } catch (e) {}
-    }
-    activeCleanup = null;
-    activeGame = null;
-    state.roundsSinceAd++;
-    save();
-
+    if (typeof activeCleanup === 'function') try { activeCleanup(); } catch (e) {}
+    activeCleanup = null; state.roundsSinceAd++; save();
     maybeShowInterstitial('exit_to_lobby', function () {
       document.getElementById('stage-wrap').classList.remove('open');
       document.getElementById('lobby-wrap').classList.remove('hidden');
-      refreshHeader();
-      renderLobbyGrid();
+      refreshHeader(); renderLobbyGrid();
     });
   }
 
-  function refreshHeader() {
-    document.documentElement.setAttribute('data-theme', state.theme);
-    const coinEl = document.getElementById('hdr-coins');
-    if (coinEl) coinEl.textContent = '🪙 ' + state.coins;
-
-    const noAdsBtn = document.getElementById('hdr-noads');
-    const vipBadge = document.getElementById('hdr-vip-badge');
-    if (noAdsBtn) {
-      if (state.vip) {
-        noAdsBtn.textContent = '👑 VIP Active';
-        noAdsBtn.className = 'pill-btn';
-      } else if (state.noAds) {
-        noAdsBtn.textContent = '✨ Upgrade VIP';
-        noAdsBtn.className = 'pill-btn';
-      } else {
-        noAdsBtn.textContent = '🚫 No Ads';
-        noAdsBtn.className = 'pill-btn pill-noads';
+  function runSplash() {
+    const sp = document.getElementById('splash-screen');
+    const bar = document.getElementById('splash-bar-fill');
+    const pct = document.getElementById('splash-bar-pct');
+    if (!sp) return;
+    let v = 0;
+    const iv = setInterval(function () {
+      v = Math.min(100, v + 22);
+      if (bar) bar.style.width = v + '%';
+      if (pct) pct.textContent = v + '%';
+      if (v >= 100) {
+        clearInterval(iv);
+        setTimeout(function () { sp.classList.add('done'); }, 180);
       }
-    }
-    if (vipBadge) {
-      vipBadge.style.display = (state.noAds || state.vip) ? 'inline-block' : 'none';
-      vipBadge.textContent = state.vip ? '👑 VIP' : 'AD-FREE';
-    }
-
-    const wifiEl = document.getElementById('hdr-wifi');
-    if (wifiEl) {
-      wifiEl.textContent = isOfflineNow() ? '✈️ Airplane Offline' : '✓ Offline Ready';
-    }
-
-    const sndEl = document.getElementById('hdr-sound');
-    if (sndEl) sndEl.textContent = state.sound ? '🔊' : '🔇';
-
-    const thmEl = document.getElementById('hdr-theme');
-    if (thmEl) thmEl.textContent = state.theme === 'dark' ? '☀️' : '🌙';
-
-    // Live-Ops Strip updates
-    const stkSub = document.getElementById('ops-streak-sub');
-    const stkCta = document.getElementById('ops-streak-cta');
-    if (stkSub) stkSub.textContent = 'Day ' + state.streak.day + ' Streak';
-    if (stkCta) {
-      stkCta.textContent = state.streak.claimedToday ? 'Claimed ✓' : 'Claim Gift!';
-      stkCta.classList.toggle('claimable', !state.streak.claimedToday);
-    }
-
-    const qClaimable = countClaimableQuests();
-    const qSub = document.getElementById('ops-quest-sub');
-    const qCta = document.getElementById('ops-quest-cta');
-    if (qSub) qSub.textContent = state.quests.playedIds.length + '/3 Games Played';
-    if (qCta) {
-      qCta.textContent = qClaimable > 0 ? ('Claim (' + qClaimable + ')!') : 'View 3';
-      qCta.classList.toggle('claimable', qClaimable > 0);
-    }
-
-    const rk = getRankInfo();
-    const rTitle = document.getElementById('ops-rank-title');
-    const rSub = document.getElementById('ops-rank-sub');
-    const rIcon = document.getElementById('ops-rank-icon');
-    const rCta = document.getElementById('ops-rank-cta');
-    if (rIcon) rIcon.textContent = rk.icon;
-    if (rTitle) rTitle.textContent = rk.title;
-    if (rSub) rSub.textContent = rk.next;
-    if (rCta) rCta.textContent = state.totalWins + ' Wins';
-  }
-
-  function checkUrlCheckoutReturn() {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      const sku = params.get('unlocked');
-      if (sku && CFG.monetization.iap.products[sku]) {
-        fulfillProduct(sku);
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
-    } catch (e) {}
+    }, 95);
   }
 
   function boot() {
-    document.getElementById('hdr-coins').onclick = openStoreModal;
-    document.getElementById('hdr-noads').onclick = openStoreModal;
-    document.getElementById('hdr-owner').onclick = openOwnerModal;
-    document.getElementById('hdr-sound').onclick = function () {
-      state.sound = !state.sound;
-      save();
-      if (state.sound) sfx('tap');
-      refreshHeader();
+    runSplash();
+    document.getElementById('btn-open-settings').onclick = function () { sfx('tap'); syncSettingsUI(); document.getElementById('settings-screen').classList.add('open'); };
+    document.getElementById('settings-back-btn').onclick = function () { sfx('tap'); document.getElementById('settings-screen').classList.remove('open'); };
+    document.getElementById('hdr-coins').onclick = function () { sfx('tap'); openStreakModal(); };
+    document.getElementById('hdr-noads').onclick = function () { sfx('tap'); openPaywall(); };
+    document.getElementById('banner-remove-btn').onclick = function () { sfx('tap'); openPaywall(); };
+    document.getElementById('paywall-close-btn').onclick = function () { sfx('tap'); closePaywall(); };
+    document.getElementById('paywall-buy-btn').onclick = function () {
+      const url = state.customConfig.noAdsUrl;
+      if (state.customConfig.mode === 'production' && url) { window.open(url, '_blank'); return; }
+      fulfill('no_ads');
     };
-    document.getElementById('hdr-theme').onclick = function () {
-      state.theme = state.theme === 'dark' ? 'light' : 'dark';
-      save();
-      sfx('tap');
-      refreshHeader();
-    };
-
-    document.getElementById('ops-streak-card').onclick = function () { sfx('tap'); openStreakModal(); };
-    document.getElementById('ops-quest-card').onclick = function () { sfx('tap'); openQuestsModal(); };
-    document.getElementById('ops-rank-card').onclick = function () { sfx('tap'); openStoreModal(); };
-
+    document.getElementById('paywall-more-btn').onclick = function () { closePaywall(); openStoreModal(); };
     document.getElementById('btn-exit-stage').onclick = function () { sfx('tap'); exitToLobby(); };
     document.getElementById('btn-stage-shop').onclick = function () { sfx('tap'); openStoreModal(); };
-    document.getElementById('banner-remove-btn').onclick = function () { sfx('tap'); openStoreModal(); };
-    document.getElementById('modal-generic-close').onclick = function () {
-      document.getElementById('modal-generic').classList.remove('open');
-    };
+    document.getElementById('modal-generic-close').onclick = function () { document.getElementById('modal-generic').classList.remove('open'); };
 
-    checkUrlCheckoutReturn();
+    // Settings Controls
+    document.getElementById('st-op-gift').onclick = function () { sfx('tap'); openStreakModal(); };
+    document.getElementById('st-op-quests').onclick = function () { sfx('tap'); openQuestsModal(); };
+    document.getElementById('st-op-owner').onclick = function () { sfx('tap'); openOwnerModal(); };
+    document.getElementById('set-volume').oninput = function (e) { state.volume = Number(e.target.value); save(); };
+    document.getElementById('tog-music').onclick = function () { state.music = !state.music; save(); sfx('tap'); syncSettingsUI(); syncAmbientMusic(); };
+    document.getElementById('tog-dark').onclick = function () { state.theme = state.theme === 'dark' ? 'light' : 'dark'; save(); sfx('tap'); syncSettingsUI(); };
+    document.getElementById('tog-vib').onclick = function () { state.vibration = !state.vibration; save(); sfx('tap'); syncSettingsUI(); };
+    document.getElementById('tog-targeted').onclick = function () { state.targetedAds = !state.targetedAds; save(); sfx('tap'); syncSettingsUI(); toast(state.targetedAds ? 'Personalized Ads ON' : 'Non-personalized Ads only'); };
+    document.getElementById('set-res').oninput = function (e) { state.resolution = Number(e.target.value); save(); };
+    document.getElementById('set-fps').oninput = function (e) { state.maxFps = Number(e.target.value); save(); syncSettingsUI(); };
+    document.getElementById('btn-set-lang').onclick = function () { state.lang = state.lang === 'en' ? 'zh' : 'en'; save(); sfx('tap'); syncSettingsUI(); renderCategories(); renderLobbyGrid(); refreshHeader(); };
+    document.getElementById('btn-restore-iap').onclick = function () {
+      sfx('tap');
+      toast(state.noAds || state.vip ? '✅ Purchases Restored!' : 'No prior purchases found on this device.');
+    };
+    document.getElementById('lnk-terms').onclick = function (e) { e.preventDefault(); toast('Pockit Terms: Offline personal play. No data sold.'); };
+    document.getElementById('lnk-privacy').onclick = function (e) { e.preventDefault(); toast('Privacy Policy: Zero account or tracking required offline.'); };
+
+    try {
+      const pr = new URLSearchParams(window.location.search), sku = pr.get('unlocked');
+      if (sku && CFG.monetization.iap.products[sku]) { fulfill(sku); window.history.replaceState({}, document.title, window.location.pathname); }
+    } catch (e) {}
+
+    syncSettingsUI();
     refreshHeader();
     renderCategories();
     renderLobbyGrid();
@@ -1082,23 +746,11 @@
   }
 
   window.PockitOS = {
-    cfg: CFG,
-    state: state,
-    save: save,
-    sfx: sfx,
-    toast: toast,
-    addCoins: addCoins,
-    spendCoins: spendCoins,
-    promptBoost: promptBoost,
-    showRewardedAd: showRewardedAd,
-    maybeShowInterstitial: maybeShowInterstitial,
-    openStoreModal: openStoreModal,
-    openOwnerModal: openOwnerModal,
-    registerGame: registerGame,
-    recordWin: recordWin,
-    recordScore: recordScore,
-    getBest: getBest,
-    setBest: setBest,
-    boot: boot
+    cfg: CFG, state: state, save: save, sfx: sfx, toast: toast,
+    addCoins: addCoins, spendCoins: spendCoins, promptBoost: promptBoost,
+    showRewardedAd: showRewardedAd, maybeShowInterstitial: maybeShowInterstitial,
+    openStoreModal: openStoreModal, openPaywall: openPaywall, openOwnerModal: openOwnerModal,
+    registerGame: registerGame, recordWin: recordWin, recordScore: recordScore,
+    getBest: getBest, setBest: setBest, boot: boot
   };
 })();
