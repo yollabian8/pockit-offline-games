@@ -860,6 +860,19 @@ input[type="range"].chunky-slider::-webkit-slider-thumb {
   text-decoration: none;
 }
 
+.site-footer {
+  text-align: center;
+  padding: 18px 8px 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+.site-footer a {
+  color: var(--purple);
+  text-decoration: none;
+  margin: 0 3px;
+}
+
 /* ============================================================
    PLUM / MAUVE "PLAY WITHOUT INTERRUPTIONS" PAYWALL
    ============================================================ */
