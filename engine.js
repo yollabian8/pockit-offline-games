@@ -729,8 +729,7 @@
       sfx('tap');
       toast(state.noAds || state.vip ? '✅ Purchases Restored!' : 'No prior purchases found on this device.');
     };
-    document.getElementById('lnk-terms').onclick = function (e) { e.preventDefault(); toast('Pockit Terms: Offline personal play. No data sold.'); };
-    document.getElementById('lnk-privacy').onclick = function (e) { e.preventDefault(); toast('Privacy Policy: Zero account or tracking required offline.'); };
+    // Terms & Privacy links navigate directly to ./terms.html and ./privacy.html
 
     try {
       const pr = new URLSearchParams(window.location.search), sku = pr.get('unlocked');
