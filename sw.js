@@ -1,4 +1,4 @@
-const CACHE = 'pockit-offline-v5';
+const CACHE = 'pockit-offline-v6';
 const PRECACHE = [
   './',
   './index.html',
@@ -6,9 +6,9 @@ const PRECACHE = [
   './privacy.html',
   './terms.html',
   './manifest.json',
-  './icon-512.png',
-  './apple-touch-icon.png',
-  './favicon-64.png',
+  './icon-512-plane.png',
+  './apple-touch-icon-plane.png',
+  './favicon-64-plane.png',
   './styles.css',
   './config.js',
   './engine.js',
