@@ -9,7 +9,7 @@ window.POCKIT_CONFIG = {
     name: 'Pockit',
     asoTitle: 'Pockit: Offline No Wifi Games',
     tagline: 'No Wi-Fi? No Problem. 14 Classic & Brain Games in Your Pocket.',
-    supportEmail: 'support@pockitgames.app'
+    supportEmail: 'support@pockitgames.com'
   },
 
   monetization: {
