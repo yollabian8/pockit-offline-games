@@ -9,12 +9,12 @@
   "theme_color": "#fff5e3",
   "icons": [
     {
-      "src": "./apple-touch-icon.png?v=5",
+      "src": "./apple-touch-icon-plane.png",
       "sizes": "180x180",
       "type": "image/png"
     },
     {
-      "src": "./icon-512.png?v=5",
+      "src": "./icon-512-plane.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
