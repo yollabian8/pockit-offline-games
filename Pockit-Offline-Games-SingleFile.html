@@ -872,6 +872,19 @@ input[type="range"].chunky-slider::-webkit-slider-thumb {
   text-decoration: none;
 }
 
+.site-footer {
+  text-align: center;
+  padding: 18px 8px 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+.site-footer a {
+  color: var(--purple);
+  text-decoration: none;
+  margin: 0 3px;
+}
+
 /* ============================================================
    PLUM / MAUVE "PLAY WITHOUT INTERRUPTIONS" PAYWALL
    ============================================================ */
@@ -1156,6 +1169,12 @@ input[type="range"].chunky-slider::-webkit-slider-thumb {
     <main id="lobby-wrap" class="lobby-wrap">
       <nav class="cat-bar" id="cat-bar"></nav>
       <section class="poster-grid" id="toybox-grid"></section>
+      <footer class="site-footer">
+        <a href="./about.html">About &amp; Guides</a> ·
+        <a href="./privacy.html">Privacy</a> ·
+        <a href="./terms.html">Terms</a> ·
+        <a href="mailto:support@pockitgames.com">Contact</a>
+      </footer>
     </main>
 
     <!-- Active Game Stage -->
@@ -1244,7 +1263,7 @@ input[type="range"].chunky-slider::-webkit-slider-thumb {
       <button class="restore-btn" id="btn-restore-iap">RESTORE PURCHASING</button>
 
       <div class="settings-legal">
-        Our <a href="#terms" id="lnk-terms">Terms</a> and <a href="#privacy" id="lnk-privacy">Privacy Policy</a>.
+        Our <a href="./terms.html" id="lnk-terms">Terms</a> and <a href="./privacy.html" id="lnk-privacy">Privacy Policy</a>.
       </div>
     </div>
   </section>
@@ -1311,7 +1330,7 @@ window.POCKIT_CONFIG = {
     name: 'Pockit',
     asoTitle: 'Pockit: Offline No Wifi Games',
     tagline: 'No Wi-Fi? No Problem. 14 Classic & Brain Games in Your Pocket.',
-    supportEmail: 'support@pockitgames.app'
+    supportEmail: 'support@pockitgames.com'
   },
 
   monetization: {
@@ -2124,8 +2143,7 @@ window.POCKIT_CONFIG = {
       sfx('tap');
       toast(state.noAds || state.vip ? '✅ Purchases Restored!' : 'No prior purchases found on this device.');
     };
-    document.getElementById('lnk-terms').onclick = function (e) { e.preventDefault(); toast('Pockit Terms: Offline personal play. No data sold.'); };
-    document.getElementById('lnk-privacy').onclick = function (e) { e.preventDefault(); toast('Privacy Policy: Zero account or tracking required offline.'); };
+    // Terms & Privacy links navigate directly to ./terms.html and ./privacy.html
 
     try {
       const pr = new URLSearchParams(window.location.search), sku = pr.get('unlocked');
