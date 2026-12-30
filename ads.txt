@@ -1,0 +1,3 @@
+# Pockit Games (pockitgames.com) — Authorized Digital Sellers
+# After your Google AdSense account is approved, replace pub-0000000000000000 with your real Publisher ID:
+# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
