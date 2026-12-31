@@ -448,9 +448,10 @@
           '<button class="btn btn-reward" id="wd-hint">💡 Reveal Letter</button>' +
           '<button class="btn btn-primary" id="wd-next">New Word</button>' +
         '</div>' +
+        '<div class="howto-pill">' + (OS.state.lang === 'zh' ? '6 次机会猜 5 字母英文词（如 PLANE）<br/>🟩 字母和位置都对 · 🟨 有此字母但位置错 · ⬜ 没有' : 'Type any 5-letter word (e.g. PLANE) &amp; hit ENTER<br/>🟩 Right spot · 🟨 Wrong spot · ⬜ Not in word') + '</div>' +
         '<div id="wd-msg" class="banner-note" style="display:none;"></div>' +
-        '<div id="wd-board" style="display:grid;grid-template-rows:repeat(6,1fr);gap:6px;width:min(280px,82vw);"></div>' +
-        '<div id="wd-kb" style="display:flex;flex-direction:column;gap:6px;width:min(420px,96vw);margin-top:4px;"></div>';
+        '<div id="wd-board" style="display:grid;grid-template-rows:repeat(6,1fr);gap:6px;width:min(276px,80vw);"></div>' +
+        '<div id="wd-kb" style="display:flex;flex-direction:column;gap:6px;width:100%;max-width:348px;margin-top:4px;"></div>';
       root.appendChild(wrap);
 
       const boardEl = wrap.querySelector('#wd-board');
@@ -558,8 +559,9 @@
                 if (!keyStates[ch]) keyStates[ch] = 'absent';
               }
             } else {
-              box.style.background = 'var(--bg-soft)';
-              box.style.border = ch ? '2px solid var(--primary)' : '1px solid var(--border)';
+              box.style.background = '#ffffff';
+              box.style.color = '#1e293b';
+              box.style.border = ch ? '2.5px solid var(--primary)' : '2px solid #cbd5e1';
             }
             row.appendChild(box);
           }
@@ -573,29 +575,33 @@
           rEl.style.display = 'flex';
           rEl.style.justifyContent = 'center';
           rEl.style.gap = '4px';
+          rEl.style.width = '100%';
+          if (rIdx === 1) { rEl.style.padding = '0 14px'; }
 
-          if (rIdx === 2) rEl.appendChild(makeKey('ENTER', 54));
+          if (rIdx === 2) rEl.appendChild(makeKey('OK', 1.5, null, 'ENTER'));
           rStr.split('').forEach(function (ch) {
-            rEl.appendChild(makeKey(ch, 34, keyStates[ch]));
+            rEl.appendChild(makeKey(ch, 1, keyStates[ch]));
           });
-          if (rIdx === 2) rEl.appendChild(makeKey('⌫', 46, null, 'BACK'));
+          if (rIdx === 2) rEl.appendChild(makeKey('⌫', 1.5, null, 'BACK'));
           kbEl.appendChild(rEl);
         });
       }
 
-      function makeKey(label, w, st, code) {
+      function makeKey(label, flexVal, st, code) {
         const b = document.createElement('button');
-        b.style.minWidth = w + 'px';
+        b.style.flex = String(flexVal || 1);
+        b.style.minWidth = '0';
+        b.style.padding = '0';
         b.style.height = '42px';
         b.style.borderRadius = '8px';
-        b.style.border = '1px solid var(--border)';
-        b.style.fontWeight = '800';
-        b.style.fontSize = label.length > 1 ? '0.7rem' : '0.88rem';
+        b.style.border = '1.5px solid #cbd5e1';
+        b.style.fontWeight = '900';
+        b.style.fontSize = code === 'ENTER' ? '0.78rem' : '0.9rem';
         b.style.cursor = 'pointer';
-        if (st === 'correct') { b.style.background = '#10b981'; b.style.color = '#fff'; }
-        else if (st === 'present') { b.style.background = '#f59e0b'; b.style.color = '#fff'; }
-        else if (st === 'absent') { b.style.background = '#334155'; b.style.color = '#94a3b8'; }
-        else { b.style.background = 'var(--bg-soft)'; b.style.color = 'var(--text)'; }
+        if (st === 'correct') { b.style.background = '#10b981'; b.style.color = '#fff'; b.style.borderColor = '#059669'; }
+        else if (st === 'present') { b.style.background = '#f59e0b'; b.style.color = '#fff'; b.style.borderColor = '#d97706'; }
+        else if (st === 'absent') { b.style.background = '#64748b'; b.style.color = '#fff'; b.style.borderColor = '#475569'; }
+        else { b.style.background = '#f8fafc'; b.style.color = '#1e293b'; }
         b.textContent = label;
         b.onclick = function () { pressKey(code || label); };
         return b;
@@ -815,9 +821,10 @@
           '<button class="btn btn-reward" id="bb-reroll">🔄 Reroll Tray</button>' +
           '<button class="btn btn-primary" id="bb-new">Restart</button>' +
         '</div>' +
+        '<div class="howto-pill">' + (OS.state.lang === 'zh' ? '① 点选下面紫框方块 → ② 点棋盘空格放下 → ③ 铺满一整行或整列即消除得分！' : '① Tap a piece below → ② Tap the board to place → ③ Fill a full row or column to clear!') + '</div>' +
         '<div id="bb-msg" class="banner-note" style="display:none;"></div>' +
-        '<div id="bb-board" style="width:min(336px,90vw);height:min(336px,90vw);display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);gap:3px;padding:7px;background:var(--bg-soft);border-radius:16px;"></div>' +
-        '<div id="bb-tray" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(336px,90vw);"></div>';
+        '<div id="bb-board" style="width:min(334px,90vw);height:min(334px,90vw);display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);gap:3px;padding:7px;background:#cbd5e1;border:2.5px solid #475569;border-radius:14px;"></div>' +
+        '<div id="bb-tray" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:min(334px,90vw);"></div>';
       root.appendChild(wrap);
 
       const boardEl = wrap.querySelector('#bb-board');
@@ -896,20 +903,27 @@
             cell.style.borderRadius = '5px';
             cell.style.cursor = 'pointer';
             const shade = (Math.floor(r / 3) + Math.floor(c / 3)) % 2 === 0;
-            cell.style.background = board[r][c] || (shade ? 'rgba(100,116,139,0.18)' : 'rgba(100,116,139,0.09)');
+            cell.style.background = board[r][c] || (shade ? '#f8fafc' : '#e2e8f0');
+            if (board[r][c]) cell.style.boxShadow = 'inset 0 -3px 0 rgba(0,0,0,0.22)';
+            else cell.style.border = '1px solid #cbd5e1';
             cell.onclick = function () { place(r, c); };
             boardEl.appendChild(cell);
           }
         }
         trayEl.innerHTML = '';
         for (let i = 0; i < 3; i++) {
+          const isSelected = sel === i && !!tray[i];
           const box = document.createElement('div');
-          box.style.height = '82px';
+          box.style.height = '88px';
           box.style.borderRadius = '14px';
-          box.style.background = 'var(--bg-soft)';
-          box.style.border = (sel === i && tray[i]) ? '2.5px solid var(--primary)' : '1px solid var(--border)';
-          box.style.display = 'grid';
-          box.style.placeItems = 'center';
+          box.style.background = isSelected ? '#f3e8ff' : '#f8fafc';
+          box.style.border = isSelected ? '3px solid var(--primary)' : '2px solid #cbd5e1';
+          box.style.boxShadow = isSelected ? '0 0 0 3px rgba(140,85,145,0.2)' : 'none';
+          box.style.display = 'flex';
+          box.style.flexDirection = 'column';
+          box.style.alignItems = 'center';
+          box.style.justifyContent = 'center';
+          box.style.gap = '4px';
           box.style.cursor = 'pointer';
           if (tray[i]) {
             const p = tray[i];
@@ -917,8 +931,8 @@
             p.pts.forEach(function (pt) { if (pt[0] > mr) mr = pt[0]; if (pt[1] > mc) mc = pt[1]; });
             const mini = document.createElement('div');
             mini.style.display = 'grid';
-            mini.style.gridTemplateColumns = 'repeat(' + (mc + 1) + ', 14px)';
-            mini.style.gridTemplateRows = 'repeat(' + (mr + 1) + ', 14px)';
+            mini.style.gridTemplateColumns = 'repeat(' + (mc + 1) + ', 15px)';
+            mini.style.gridTemplateRows = 'repeat(' + (mr + 1) + ', 15px)';
             mini.style.gap = '2px';
             const set = {};
             p.pts.forEach(function (pt) { set[pt[0] + ',' + pt[1]] = true; });
@@ -927,10 +941,19 @@
                 const d = document.createElement('div');
                 d.style.borderRadius = '3px';
                 d.style.background = set[rr + ',' + cc] ? p.c : 'transparent';
+                if (set[rr + ',' + cc]) d.style.boxShadow = 'inset 0 -2px 0 rgba(0,0,0,0.2)';
                 mini.appendChild(d);
               }
             }
             box.appendChild(mini);
+            if (isSelected) {
+              const lbl = document.createElement('div');
+              lbl.style.fontSize = '0.62rem';
+              lbl.style.fontWeight = '900';
+              lbl.style.color = 'var(--primary)';
+              lbl.textContent = OS.state.lang === 'zh' ? '已选中' : 'SELECTED';
+              box.appendChild(lbl);
+            }
             box.onclick = function () { sel = i; OS.sfx('tap'); render(); };
           }
           trayEl.appendChild(box);
