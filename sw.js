@@ -1,4 +1,4 @@
-const CACHE = 'pockit-offline-v12';
+const CACHE = 'pockit-offline-v13';
 const PRECACHE = [
   './',
   './index.html',
@@ -34,7 +34,8 @@ const PRECACHE = [
   './assets/tapmatch.jpg',
   './assets/ludo.jpg',
   './assets/escape.jpg',
-  './assets/metrolines.jpg'
+  './assets/metrolines.jpg',
+  './assets/slimeswallow.jpg'
 ];
 
 self.addEventListener('install', function (e) {
