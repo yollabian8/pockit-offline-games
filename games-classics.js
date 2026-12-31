@@ -35,9 +35,10 @@
           '<button class="btn btn-reward" id="sd-solve">💡 Solve Cell</button>' +
           '<button class="btn btn-primary" id="sd-new">New</button>' +
         '</div>' +
+        '<div class="howto-pill">' + (OS.state.lang === 'zh' ? '点空格 → 点下方数字填入；每行、每列、每个 3×3 粗框内 1–9 不重复' : 'Tap an empty cell → tap 1–9 below. No repeats in any row, column, or 3×3 box!') + '</div>' +
         '<div id="sd-msg" class="banner-note" style="display:none;"></div>' +
-        '<div id="sd-grid" style="width:min(348px,92vw);height:min(348px,92vw);display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);border:2.5px solid var(--primary);border-radius:12px;overflow:hidden;background:var(--bg-elev);"></div>' +
-        '<div id="sd-pad" style="display:grid;grid-template-columns:repeat(10,1fr);gap:5px;width:min(348px,92vw);"></div>';
+        '<div id="sd-grid" style="width:min(342px,92vw);height:min(342px,92vw);display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);border:3px solid #1e293b;border-radius:8px;overflow:hidden;background:#ffffff;box-shadow:0 4px 12px rgba(15,23,42,0.12);"></div>' +
+        '<div id="sd-pad" style="display:grid;grid-template-columns:repeat(10,1fr);gap:4px;width:min(342px,92vw);"></div>';
       root.appendChild(wrap);
 
       const gridEl = wrap.querySelector('#sd-grid');
@@ -106,23 +107,37 @@
 
       function render() {
         gridEl.innerHTML = '';
+        const selVal = board[sel[0]][sel[1]];
+        const selBr = Math.floor(sel[0] / 3), selBc = Math.floor(sel[1] / 3);
         for (let r = 0; r < 9; r++) {
           for (let c = 0; c < 9; c++) {
             const el = document.createElement('div');
             const isSel = r === sel[0] && c === sel[1];
+            const br = Math.floor(r / 3), bc = Math.floor(c / 3);
+            const inGroup = r === sel[0] || c === sel[1] || (br === selBr && bc === selBc);
             const v = board[r][c];
             const bad = v && conflict(r, c, v);
+            const sameVal = selVal && v === selVal && !isSel;
+            const altBox = (br + bc) % 2 === 1;
+
             el.style.display = 'grid';
             el.style.placeItems = 'center';
             el.style.fontWeight = fixed[r][c] ? '900' : '800';
-            el.style.fontSize = '1.1rem';
+            el.style.fontSize = 'clamp(1rem,4.4vw,1.18rem)';
             el.style.cursor = 'pointer';
-            el.style.borderRight = (c === 2 || c === 5) ? '2px solid var(--primary)' : '1px solid var(--border)';
-            el.style.borderBottom = (r === 2 || r === 5) ? '2px solid var(--primary)' : '1px solid var(--border)';
-            el.style.background = isSel ? 'rgba(99,102,241,0.22)' : 'transparent';
-            el.style.color = bad ? '#f43f5e' : (fixed[r][c] ? 'var(--text)' : 'var(--primary)');
+            el.style.boxSizing = 'border-box';
+            el.style.borderRight = c === 8 ? 'none' : ((c === 2 || c === 5) ? '2.5px solid #1e293b' : '1px solid #94a3b8');
+            el.style.borderBottom = r === 8 ? 'none' : ((r === 2 || r === 5) ? '2.5px solid #1e293b' : '1px solid #94a3b8');
+
+            if (isSel) el.style.background = '#bfdbfe';
+            else if (bad) el.style.background = '#fecdd3';
+            else if (sameVal) el.style.background = '#fef08a';
+            else if (inGroup) el.style.background = '#eff6ff';
+            else el.style.background = altBox ? '#f1f5f9' : '#ffffff';
+
+            el.style.color = bad ? '#dc2626' : (fixed[r][c] ? '#0f172a' : '#2563eb');
             el.textContent = v || '';
-            el.onclick = function () { sel = [r, c]; render(); };
+            el.onclick = function () { sel = [r, c]; OS.sfx('tap'); render(); };
             gridEl.appendChild(el);
           }
         }
@@ -185,8 +200,8 @@
     gradient: 'linear-gradient(135deg, #475569, #0f172a)',
     formatBest: function (v) { return v + ' Cleared'; },
     mount: function (root) {
-      const R = 9, C = 9, MINES = 12;
-      let cells = [], first = true, flagMode = false, over = false;
+      const R = 9, C = 9, MINES = 10;
+      let cells = [], first = true, flagMode = false, over = false, wonGame = false, secs = 0, timerIv = null;
 
       const wrap = document.createElement('div');
       wrap.style.width = '100%';
@@ -199,22 +214,45 @@
         '<div class="hud">' +
           '<button class="btn selected" id="ms-dig">⛏️ Dig</button>' +
           '<button class="btn" id="ms-flg">🚩 Flag</button>' +
-          '<div class="stat"><div class="stat-lbl">MINES</div><div class="stat-num" id="ms-rem">12</div></div>' +
-          '<button class="btn btn-primary" id="ms-new">Reset</button>' +
+          '<button class="btn btn-primary" id="ms-new">New Game</button>' +
         '</div>' +
+        '<div class="howto-pill">' + (OS.state.lang === 'zh' ? '数字代表周围 8 格有几颗雷；切到 🚩 插旗标记地雷，点笑脸重开' : 'Numbers show nearby mines (8 squares). Switch to 🚩 Flag to mark mines. Tap 🙂 to restart!') + '</div>' +
         '<div id="ms-msg" class="banner-note" style="display:none;"></div>' +
-        '<div id="ms-grid" style="width:min(340px,90vw);display:grid;grid-template-columns:repeat(9,1fr);gap:4px;padding:8px;background:var(--bg-soft);border-radius:16px;"></div>';
+        '<div class="ms-win95">' +
+          '<div class="ms-win-top">' +
+            '<div class="ms-lcd" id="ms-rem">010</div>' +
+            '<button class="ms-smiley" id="ms-face" title="Restart">🙂</button>' +
+            '<div class="ms-lcd" id="ms-time">000</div>' +
+          '</div>' +
+          '<div class="ms-win-grid" id="ms-grid"></div>' +
+        '</div>';
       root.appendChild(wrap);
 
       const gridEl = wrap.querySelector('#ms-grid');
       const remEl = wrap.querySelector('#ms-rem');
+      const timeEl = wrap.querySelector('#ms-time');
+      const faceEl = wrap.querySelector('#ms-face');
       const msgEl = wrap.querySelector('#ms-msg');
 
+      function fmt3(n) { return String(Math.max(0, Math.min(999, n))).padStart(3, '0'); }
+      function stopTimer() { clearInterval(timerIv); timerIv = null; }
+      function startTimer() {
+        stopTimer();
+        timerIv = setInterval(function () {
+          if (over) { stopTimer(); return; }
+          secs = Math.min(999, secs + 1);
+          timeEl.textContent = fmt3(secs);
+        }, 1000);
+      }
+
       function init() {
-        first = true; over = false;
+        stopTimer();
+        first = true; over = false; wonGame = false; secs = 0;
+        timeEl.textContent = '000';
+        faceEl.textContent = '🙂';
         msgEl.style.display = 'none';
         cells = Array.from({ length: R }, function () {
-          return Array.from({ length: C }, function () { return { m: false, rev: false, f: false, n: 0 }; });
+          return Array.from({ length: C }, function () { return { m: false, rev: false, f: false, n: 0, boom: false }; });
         });
         render();
       }
@@ -260,22 +298,27 @@
           return;
         }
         if (cell.f || cell.rev) return;
-        if (first) { first = false; seed(r, c); }
+        if (first) { first = false; seed(r, c); startTimer(); }
 
         if (cell.m) {
-          // High-converting Bomb Defuse offer!
           OS.sfx('fail');
-          msgEl.innerHTML = '💥 Bomb Triggered! <button class="btn btn-reward" id="ms-defuse" style="padding:4px 10px;margin-left:6px;">🛡️ Defuse & Continue</button>';
-          msgEl.style.display = 'block';
-          over = true;
+          stopTimer();
+          faceEl.textContent = '😵';
           cell.rev = true;
+          cell.boom = true;
+          over = true;
+          msgEl.innerHTML = '💥 Boom! <button class="btn btn-reward" id="ms-defuse" style="padding:4px 10px;margin-left:6px;">🛡️ Defuse &amp; Continue</button>';
+          msgEl.style.display = 'block';
           render();
           msgEl.querySelector('#ms-defuse').onclick = function () {
             OS.promptBoost('Defuse Bomb Shield', 50, function () {
               cell.rev = false;
+              cell.boom = false;
               cell.f = true;
               over = false;
+              faceEl.textContent = '🙂';
               msgEl.style.display = 'none';
+              startTimer();
               render();
             });
           };
@@ -287,10 +330,12 @@
         let cleared = true;
         for (let rr = 0; rr < R; rr++) for (let cc = 0; cc < C; cc++) if (!cells[rr][cc].m && !cells[rr][cc].rev) cleared = false;
         if (cleared) {
-          over = true;
+          over = true; wonGame = true;
+          stopTimer();
+          faceEl.textContent = '😎';
           const w = (OS.getBest('mines', 0) || 0) + 1;
           OS.recordWin('mines', 50, w, 'max');
-          msgEl.textContent = '🎉 All Mines Cleared! (+50 🪙)';
+          msgEl.textContent = '🎉 Cleared in ' + secs + 's! (+50 🪙)';
           msgEl.style.display = 'block';
         }
         render();
@@ -299,27 +344,22 @@
       function render() {
         let fl = 0;
         for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) if (cells[r][c].f) fl++;
-        remEl.textContent = Math.max(0, MINES - fl);
+        remEl.textContent = fmt3(MINES - fl);
 
-        const cols = ['', '#2563eb', '#059669', '#e11d48', '#7c3aed', '#d97706', '#0891b2'];
+        const cols = ['', '#0000ff', '#008000', '#ff0000', '#000080', '#800000', '#008080', '#000000', '#808080'];
         gridEl.innerHTML = '';
         for (let r = 0; r < R; r++) {
           for (let c = 0; c < C; c++) {
             const cell = cells[r][c];
             const el = document.createElement('div');
-            el.style.aspectRatio = '1 / 1';
-            el.style.borderRadius = '7px';
-            el.style.display = 'grid';
-            el.style.placeItems = 'center';
-            el.style.fontWeight = '900';
-            el.style.cursor = 'pointer';
+            el.className = 'ms-cell' + (cell.rev ? ' rev' : '') + (cell.boom ? ' boom' : '');
             if (cell.rev) {
-              el.style.background = cell.m ? '#fecdd3' : 'var(--bg-elev)';
               el.textContent = cell.m ? '💣' : (cell.n || '');
-              if (cell.n) el.style.color = cols[cell.n] || 'var(--text)';
+              if (cell.n && !cell.m) el.style.color = cols[cell.n] || '#000000';
+            } else if (over && !wonGame && cell.m) {
+              el.className = 'ms-cell rev';
+              el.textContent = cell.f ? '🚩' : '💣';
             } else {
-              el.style.background = 'var(--primary)';
-              el.style.opacity = cell.f ? '0.92' : '0.78';
               el.textContent = cell.f ? '🚩' : '';
             }
             el.onclick = function () { tap(r, c, false); };
@@ -332,8 +372,10 @@
       const dBtn = wrap.querySelector('#ms-dig'), fBtn = wrap.querySelector('#ms-flg');
       dBtn.onclick = function () { flagMode = false; dBtn.classList.add('selected'); fBtn.classList.remove('selected'); };
       fBtn.onclick = function () { flagMode = true; fBtn.classList.add('selected'); dBtn.classList.remove('selected'); };
+      faceEl.onclick = init;
       wrap.querySelector('#ms-new').onclick = init;
       init();
+      return stopTimer;
     }
   });
 
