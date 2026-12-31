@@ -689,14 +689,14 @@
     if (!sp) return;
     let v = 0;
     const iv = setInterval(function () {
-      v = Math.min(100, v + 22);
+      v = Math.min(100, v + 34);
       if (bar) bar.style.width = v + '%';
       if (pct) pct.textContent = v + '%';
       if (v >= 100) {
         clearInterval(iv);
-        setTimeout(function () { sp.classList.add('done'); }, 180);
+        setTimeout(function () { sp.classList.add('done'); }, 120);
       }
-    }, 95);
+    }, 60);
   }
 
   function boot() {
