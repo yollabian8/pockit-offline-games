@@ -88,7 +88,8 @@
     tapmatch:   { img: './assets/tapmatch.jpg',    titleColor: '#fde68a', bar: '#fb7185', darkBg: true,  sticker: 'new' },
     ludo:       { img: './assets/ludo.jpg',        titleColor: '#fde047', bar: '#38bdf8', darkBg: true },
     escape:     { img: './assets/escape.jpg',      titleColor: '#fb7185', bar: '#f97316', darkBg: true },
-    metrolines: { img: './assets/metrolines.jpg',  titleColor: '#1e293b', bar: '#ef4444', darkBg: false, sticker: 'popular' }
+    metrolines: { img: './assets/metrolines.jpg',  titleColor: '#1e293b', bar: '#ef4444', darkBg: false, sticker: 'popular' },
+    slimeswallow: { img: './assets/slimeswallow.jpg', titleColor: '#3730a3', bar: '#6366f1', darkBg: false, sticker: 'new' }
   };
 
   // Synthesized Audio + Gentle Ambient Flight Music Pad
@@ -629,7 +630,7 @@
         sfx('good');
         const url = window.location.href;
         if (navigator.share) {
-          navigator.share({ title: 'Pockit: Offline No Wifi Games', text: '14 fun offline games for flights!', url: url }).catch(function () {});
+          navigator.share({ title: 'Pockit: Offline No Wifi Games', text: '19 fun offline games for flights!', url: url }).catch(function () {});
         } else if (navigator.clipboard) {
           navigator.clipboard.writeText(url).then(function () { toast('✅ Link copied! Share with friends!'); }).catch(function () {});
         }
