@@ -76,15 +76,15 @@
     wordle:     { img: './assets/wordle.jpg',      titleColor: '#059669', bar: '#10b981', darkBg: false },
     connect4:   { img: './assets/connect4.jpg',    titleColor: '#ffffff', bar: '#fde047', darkBg: true },
     checkers:   { img: './assets/checkers.jpg',    titleColor: '#b91c1c', bar: '#dc2626', darkBg: false },
-    solitaire:  { fallback: 'solitaire',             titleColor: '#fde68a', bar: '#34d399', darkBg: true },
+    solitaire:  { img: './assets/solitaire.jpg',   titleColor: '#fde68a', bar: '#34d399', darkBg: true },
     blockblast: { img: './assets/blockblast.jpg',  titleColor: '#c084fc', bar: '#a855f7', darkBg: true },
     dotsboxes:  { img: './assets/dotsboxes.jpg',   titleColor: '#2563eb', bar: '#3b82f6', darkBg: false },
     hangman:    { img: './assets/hangman.jpg',     titleColor: '#e11d48', bar: '#fb7185', darkBg: false },
-    simon:      { fallback: 'simon',                 titleColor: '#facc15', bar: '#f59e0b', darkBg: true },
-    sudoku:     { fallback: 'sudoku',                titleColor: '#1d4ed8', bar: '#3b82f6', darkBg: false },
+    simon:      { img: './assets/simon.jpg',       titleColor: '#facc15', bar: '#f59e0b', darkBg: true },
+    sudoku:     { img: './assets/sudoku.jpg',      titleColor: '#1d4ed8', bar: '#3b82f6', darkBg: false },
     mines:      { img: './assets/mines.jpg',       titleColor: '#f87171', bar: '#ef4444', darkBg: true },
     g2048:      { img: './assets/g2048.jpg',       titleColor: '#fbbf24', bar: '#f59e0b', darkBg: true },
-    brick:      { fallback: 'brick',                 titleColor: '#22d3ee', bar: '#06b6d4', darkBg: true }
+    brick:      { img: './assets/brick.jpg',       titleColor: '#22d3ee', bar: '#06b6d4', darkBg: true }
   };
 
   // Synthesized Audio + Gentle Ambient Flight Music Pad
