@@ -1,4 +1,4 @@
-const CACHE = 'pockit-offline-v11';
+const CACHE = 'pockit-offline-v12';
 const PRECACHE = [
   './',
   './index.html',
@@ -84,18 +84,19 @@ self.addEventListener('fetch', function (e) {
     return;
   }
 
-  // Network-first for HTML / CSS / JS / manifest (always fresh when online, full offline fallback!)
+  // Stale-While-Revalidate: instant 0ms launch from cache (NO black screen!), updates silently in background
   e.respondWith(
-    fetch(e.request, { cache: 'no-cache' }).then(function (res) {
-      if (res && res.status === 200) {
-        const clone = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(e.request, clone); }).catch(function () {});
-      }
-      return res;
-    }).catch(function () {
-      return caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
-        return hit || caches.match('./index.html', { ignoreSearch: true });
+    caches.match(e.request, { ignoreSearch: true }).then(function (cached) {
+      const networkFetch = fetch(e.request, { cache: 'no-cache' }).then(function (res) {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE).then(function (c) { c.put(e.request, clone); }).catch(function () {});
+        }
+        return res;
+      }).catch(function () {
+        return cached || caches.match('./index.html', { ignoreSearch: true });
       });
+      return cached || networkFetch;
     })
   );
 });
