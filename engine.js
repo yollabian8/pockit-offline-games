@@ -84,7 +84,11 @@
     sudoku:     { img: './assets/sudoku.jpg',      titleColor: '#1d4ed8', bar: '#3b82f6', darkBg: false },
     mines:      { img: './assets/mines.jpg',       titleColor: '#f87171', bar: '#ef4444', darkBg: true },
     g2048:      { img: './assets/g2048.jpg',       titleColor: '#fbbf24', bar: '#f59e0b', darkBg: true },
-    brick:      { img: './assets/brick.jpg',       titleColor: '#22d3ee', bar: '#06b6d4', darkBg: true }
+    brick:      { img: './assets/brick.jpg',       titleColor: '#22d3ee', bar: '#06b6d4', darkBg: true },
+    tapmatch:   { img: './assets/tapmatch.jpg',    titleColor: '#fde68a', bar: '#fb7185', darkBg: true,  sticker: 'new' },
+    ludo:       { img: './assets/ludo.jpg',        titleColor: '#fde047', bar: '#38bdf8', darkBg: true },
+    escape:     { img: './assets/escape.jpg',      titleColor: '#fb7185', bar: '#f97316', darkBg: true },
+    metrolines: { img: './assets/metrolines.jpg',  titleColor: '#1e293b', bar: '#ef4444', darkBg: false, sticker: 'popular' }
   };
 
   // Synthesized Audio + Gentle Ambient Flight Music Pad
