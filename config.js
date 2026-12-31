@@ -8,7 +8,7 @@ window.POCKIT_CONFIG = {
   brand: {
     name: 'Pockit',
     asoTitle: 'Pockit: Offline No Wifi Games',
-    tagline: 'No Wi-Fi? No Problem. 14 Classic & Brain Games in Your Pocket.',
+    tagline: 'No Wi-Fi? No Problem. 19 Classic & Brain Games in Your Pocket.',
     supportEmail: 'support@pockitgames.com'
   },
 
@@ -42,7 +42,7 @@ window.POCKIT_CONFIG = {
           badge: 'MOST POPULAR',
           priceText: '$5.99',
           priceNum: 5.99,
-          desc: 'Zero banner & pop-up ads forever + Unlock all 14 games + 500 Bonus Coins',
+          desc: 'Zero banner & pop-up ads forever + Unlock all 19 games + 500 Bonus Coins',
           checkoutUrl: ''
         },
         vip_pass: {
