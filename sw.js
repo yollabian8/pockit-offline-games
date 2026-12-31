@@ -1,4 +1,4 @@
-const CACHE = 'pockit-offline-v8';
+const CACHE = 'pockit-offline-v9';
 const PRECACHE = [
   './',
   './index.html',
