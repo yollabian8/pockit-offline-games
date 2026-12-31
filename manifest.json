@@ -1,7 +1,7 @@
 {
   "name": "Pockit: Offline No Wifi Games",
   "short_name": "Pockit",
-  "description": "14 Fun Offline Mini-Games, Brain Puzzles, Word Games & 2-Player Board Classics. Play Anywhere Without Internet!",
+  "description": "19 Fun Offline Mini-Games, Brain Puzzles, Word Games & 2-Player Board Classics. Play Anywhere Without Internet!",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",
