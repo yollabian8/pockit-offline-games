@@ -89,7 +89,7 @@
     ludo:       { img: './assets/ludo.jpg',        titleColor: '#fde047', bar: '#38bdf8', darkBg: true },
     escape:     { img: './assets/escape.jpg',      titleColor: '#fb7185', bar: '#f97316', darkBg: true },
     metrolines: { img: './assets/metrolines.jpg',  titleColor: '#1e293b', bar: '#ef4444', darkBg: false, sticker: 'popular' },
-    slimeswallow: { img: './assets/slimeswallow.jpg', titleColor: '#3730a3', bar: '#6366f1', darkBg: false, sticker: 'new' }
+    slimeswallow: { img: './assets/slimeswallow.jpg?v=13', titleColor: '#3730a3', bar: '#6366f1', darkBg: false, sticker: 'new' }
   };
 
   // Synthesized Audio + Gentle Ambient Flight Music Pad
