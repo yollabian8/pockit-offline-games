@@ -188,12 +188,12 @@
         }
 
         wrap.innerHTML =
-          '<div class="hud">' +
-            '<div class="stat"><div class="stat-lbl">LEVEL</div><div class="stat-num">' + level + '</div></div>' +
-            '<div class="stat"><div class="stat-lbl">LEFT</div><div class="stat-num">' + remaining + '</div></div>' +
-            '<button class="btn" id="tm-undo">↩️ ' + bi('Undo', '撤回') + '</button>' +
-            '<button class="btn btn-reward" id="tm-shuf">🔀 ' + bi('Shuffle', '洗牌') + '</button>' +
-            '<button class="btn" id="tm-menu">⚙️</button>' +
+          '<div class="hud" style="flex-wrap:nowrap;gap:5px;width:100%;max-width:348px;">' +
+            '<div class="stat" style="min-width:52px;padding:4px 8px;"><div class="stat-lbl">LV</div><div class="stat-num" style="font-size:0.95rem;">' + level + '</div></div>' +
+            '<div class="stat" style="min-width:52px;padding:4px 8px;"><div class="stat-lbl">LEFT</div><div class="stat-num" style="font-size:0.95rem;">' + remaining + '</div></div>' +
+            '<button class="btn" id="tm-undo" style="padding:7px 9px;font-size:0.78rem;white-space:nowrap;">↩️ ' + bi('Undo', '撤回') + '</button>' +
+            '<button class="btn btn-reward" id="tm-shuf" style="padding:7px 9px;font-size:0.78rem;white-space:nowrap;">🔀 ' + bi('Shuffle', '洗牌') + '</button>' +
+            '<button class="btn" id="tm-menu" style="padding:7px 9px;font-size:0.85rem;">⚙️</button>' +
           '</div>' +
           msgHtml +
           '<div style="width:100%;max-width:348px;background:linear-gradient(180deg,#7b2f41,#5d2130);border-radius:18px;padding:18px 8px 14px;display:flex;flex-direction:column;align-items:center;gap:18px;box-shadow:inset 0 2px 10px rgba(0,0,0,0.22);">' +
