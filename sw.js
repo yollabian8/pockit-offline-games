@@ -1,4 +1,4 @@
-const CACHE = 'pockit-offline-v9';
+const CACHE = 'pockit-offline-v10';
 const PRECACHE = [
   './',
   './index.html',
@@ -16,6 +16,7 @@ const PRECACHE = [
   './games-western-hits.js',
   './games-board-words.js',
   './games-classics.js',
+  './games-new-hits.js',
   './assets/watersort.jpg',
   './assets/link2248.jpg',
   './assets/wordle.jpg',
@@ -29,7 +30,11 @@ const PRECACHE = [
   './assets/sudoku.jpg',
   './assets/mines.jpg',
   './assets/g2048.jpg',
-  './assets/brick.jpg'
+  './assets/brick.jpg',
+  './assets/tapmatch.jpg',
+  './assets/ludo.jpg',
+  './assets/escape.jpg',
+  './assets/metrolines.jpg'
 ];
 
 self.addEventListener('install', function (e) {
