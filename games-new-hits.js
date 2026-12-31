@@ -19,7 +19,7 @@
     gradient: 'linear-gradient(135deg, #8e354a, #5c1f2e)',
     formatBest: function (v) { return 'Lv.' + v; },
     mount: function (root) {
-      const FRUITS = ['🍉', '🫐', '🍓', '🍋', '🍑', '🥝', '🍇'];
+      const FRUITS = ['🍉', '🍇', '🍓', '🍋', '🍑', '🍒', '🍊'];
       let diff = 'medium'; // easy | medium | hard
       let level = OS.getBest('tapmatch', 1) || 1;
       let tiles = [];
